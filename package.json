@@ -1,6 +1,6 @@
 {
   "name": "ux-taste",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "High-taste Creative Direction, Art Direction, Interactive Style Playground & De-Bland Skill for AI Agents — built to pair seamlessly with ux-critic.",
   "type": "module",
   "license": "MIT",
@@ -21,6 +21,7 @@
     "LICENSE"
   ],
   "scripts": {
+    "postinstall": "node ./bin/ux-taste.mjs setup --agent auto --postinstall",
     "test": "node --test tests/ux_taste.test.mjs"
   }
 }

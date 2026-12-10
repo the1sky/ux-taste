@@ -10,22 +10,30 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, "..");
 const CLI_BIN = path.join(REPO_ROOT, "bin", "ux-taste.mjs");
 
-function runCli(args) {
+function runCli(args, envOverrides = {}) {
+  const env = { ...process.env, ...envOverrides };
+  // Clear CI/npm_config_global/pacote markers unless explicitly provided by test
+  for (const key of ["CI", "_PACOTE_NO_PREPARE_", "UX_TASTE_SKIP_POSTINSTALL", "npm_config_global"]) {
+    if (!(key in envOverrides)) delete env[key];
+  }
   return spawnSync(process.execPath, [CLI_BIN, ...args], {
     cwd: REPO_ROOT,
+    env,
     encoding: "utf-8",
     timeout: 15000,
   });
 }
 
 describe("ux-taste zero-dependency Agent Skill suite", () => {
-  it("keeps package.json zero-dependency and free of npm git-dep-preparation hooks", () => {
+  it("keeps package.json zero-dependency with safe postinstall auto-registration and no build hooks", () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "package.json"), "utf-8"));
     assert.equal(pkg.dependencies, undefined);
-    const forbidden = ["prepare", "prepack", "build", "install", "preinstall", "postinstall"];
+    assert.equal(pkg.devDependencies, undefined);
+    const forbidden = ["prepare", "prepack", "build", "install", "preinstall"];
     for (const key of forbidden) {
       assert.equal(key in (pkg.scripts ?? {}), false, `package.json must not define '${key}'`);
     }
+    assert.equal(pkg.scripts?.postinstall, "node ./bin/ux-taste.mjs setup --agent auto --postinstall");
   });
 
   it("installs ux-taste Skill + all references and initializes shared ~/.ux-critic/taste_profile.toml without clobbering edits", () => {
@@ -79,6 +87,46 @@ describe("ux-taste zero-dependency Agent Skill suite", () => {
       const prof = JSON.parse(rProf.stdout);
       assert.equal(prof.exists, true);
       assert.match(prof.content, /# custom-taste-note/);
+    } finally {
+      fs.rmSync(fakeHome, { recursive: true, force: true });
+    }
+  });
+
+  it("auto-registers on --postinstall for global installs, skips in pacote/CI/local modes, and fails soft", () => {
+    const fakeHome = fs.mkdtempSync(path.join(os.tmpdir(), "ux-taste-postinstall-"));
+    try {
+      const skillFile = path.join(fakeHome, ".gemini", "config", "skills", "ux-taste", "SKILL.md");
+
+      // 1. Skips during pacote git prepare, CI, and local installs
+      for (const envCase of [
+        { _PACOTE_NO_PREPARE_: "git+https://github.com/the1sky/ux-taste.git" },
+        { CI: "true" },
+        { npm_config_global: "false" },
+      ]) {
+        const skipped = runCli(["setup", "--agent", "auto", "--postinstall", "--home-dir", fakeHome], envCase);
+        assert.equal(skipped.status, 0, skipped.stderr);
+        assert.equal(fs.existsSync(skillFile), false);
+      }
+
+      // 2. Runs on global install and registers skill + shared profile
+      const ok = runCli(
+        ["setup", "--agent", "auto", "--postinstall", "--home-dir", fakeHome],
+        { npm_config_global: "true" }
+      );
+      assert.equal(ok.status, 0, ok.stderr);
+      assert.match(ok.stdout, /Skill auto-registered/);
+      assert.ok(fs.existsSync(skillFile));
+      assert.ok(fs.existsSync(path.join(fakeHome, ".ux-critic", "taste_profile.toml")));
+
+      // 3. Fails soft (exit 0) if home path is not a writable directory
+      const blockerFile = path.join(fakeHome, "not-a-dir");
+      fs.writeFileSync(blockerFile, "file");
+      const failSoft = runCli(
+        ["setup", "--agent", "auto", "--postinstall", "--home-dir", blockerFile],
+        { npm_config_global: "true" }
+      );
+      assert.equal(failSoft.status, 0);
+      assert.match(failSoft.stderr, /Auto-registration skipped/);
     } finally {
       fs.rmSync(fakeHome, { recursive: true, force: true });
     }

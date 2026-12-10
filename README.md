@@ -15,15 +15,17 @@
 ### 1. 一键安装
 
 ```bash
-npm install -g github:the1sky/ux-taste && ux-taste setup
+npm install -g github:the1sky/ux-taste
 ```
 
-> 默认自动安装 Skill 到 `~/.agents/skills/ux-taste` 与 `~/.gemini/config/skills/ux-taste`（自动同步检测到的 Codex / Claude / Cursor），并初始化共享品味档案 `~/.ux-critic/taste_profile.toml`（已有配置绝不覆盖）。
+> 安装完成后会通过零依赖 `postinstall` **自动注册 Skill** 到 `~/.agents/skills/ux-taste` 与 `~/.gemini/config/skills/ux-taste`（自动同步检测到的 Codex / Claude / Cursor），并初始化共享品味档案 `~/.ux-critic/taste_profile.toml`（已有配置绝不覆盖）。
+>
+> 若使用 **npm 12+ / pnpm 10+ / Bun** 等默认禁用第三方 `postinstall` 脚本的包管理器，安装后再补跑一次 `ux-taste setup` 即可。
 
 <details>
 <summary>其他安装方式（curl 一行安装 / 让 Agent 自己装）</summary>
 
-- **curl 一行安装**：
+- **curl 一行安装（自动完成安装 + 注册，不受包管理器脚本限制）**：
   ```bash
   curl -fsSL https://raw.githubusercontent.com/the1sky/ux-taste/main/install.sh | bash
   ```
