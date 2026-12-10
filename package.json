@@ -1,0 +1,26 @@
+{
+  "name": "ux-taste",
+  "version": "0.1.0",
+  "description": "High-taste Creative Direction, Art Direction, Interactive Style Playground & De-Bland Skill for AI Agents — built to pair seamlessly with ux-critic.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/the1sky/ux-taste.git"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "ux-taste": "./bin/ux-taste.mjs"
+  },
+  "files": [
+    "bin",
+    "skill",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test tests/ux_taste.test.mjs"
+  }
+}
