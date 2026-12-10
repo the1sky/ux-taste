@@ -50,7 +50,7 @@ describe("ux-taste zero-dependency Agent Skill suite", () => {
 
       const agyDir = path.join(fakeHome, ".gemini", "config", "skills", "ux-taste");
       assert.ok(fs.existsSync(path.join(agyDir, "SKILL.md")));
-      assert.ok(fs.existsSync(path.join(agyDir, "references", "taste_archetypes.md")));
+      assert.ok(fs.existsSync(path.join(agyDir, "references", "vibe_decoding_engine.md")));
       assert.ok(fs.existsSync(path.join(agyDir, "references", "style_playground_protocol.md")));
       assert.ok(fs.existsSync(path.join(agyDir, "references", "debland_playbook.md")));
       assert.ok(fs.existsSync(path.join(agyDir, "references", "critic_handoff_protocol.md")));
