@@ -1,62 +1,77 @@
-# 意境与模糊直觉转译引擎（Ineffable-to-Craft Vibe Decoding Engine）
+# 意境与画面统一解码引擎（7-Dimension Vibe & Art-Direction Decoding Engine）
 
-> **核心理念**：不要把固定风格皮肤硬套到产品上！
-> 真正高级的创意，是把用户说不清的**情绪、诗意、比喻或直觉**，拆解为**空间、焦点、材质、时间、业务隐喻**五根物理旋钮，再按**实际业务允许的意境浓度**长进现有代码库里。
+> **核心理念**：不要把固定风格皮肤硬套到产品上，也不要让“页面设计”和“配图生图”各干各的！
+> 真正高级的创意，是把用户说不清的**情绪、诗意、比喻或直觉**，一次拆透为 **7 个统一维度**——**往左直接落进前端 UI 与交互代码，往右直接生成可直接喂给 `generate_image` / Imagen / Midjourney / Flux 的艺术指导生图 Prompt**，让图与界面从同一个光影与空间基因里长出来！
 
 ---
 
-## 一、五维感官解码模型（把“不可名状”变成工程语言）
+## 一、七维感官与画面统一解码模型（UI × Art-Direction Unified Spec）
 
-拿到任何模糊描述时，按这 5 问做深度转译（**严禁做浅层字面贴图**）：
+拿到任何模糊描述、诗句或情绪词时，按以下 7 维完整解码（**严禁做浅层字面贴图**）：
 
-| 解码维度 | 核心追问 | 常见错误（字面浅译） | 高品味转译（结构翻译） |
+| 解码维度 | 核心追问 | 对 UI / 交互的指导 | 对艺术生图（Image Prompt）的指导 |
 | :--- | :--- | :--- | :--- |
-| **1. 尺度与负空间** | 它是浩瀚辽阔的，还是精密贴身的？留白占多少？ | 一律做成居中 `max-w-6xl` + 均分卡片 | 拉开极端尺度反差（如 80% 苍茫负空间 + 极精小主焦点，或 7:3 戏剧性非对称比例） |
-| **2. 焦点与孤立感** | 视线是孤立聚光，还是秩序井然的矩阵？ | 满屏红点、通知、3 栏推荐、多个主按钮 | 敢做激进减法：把次要工具退入背景或按需唤起，让核心瞬间处于绝对聚光灯下 |
-| **3. 材质与光影** | 摸起来像什么？纸、磨砂玻璃、阳极氧化铝、暗房微光还是墨水？ | 默认 `#f3f4f6` 灰底 + `#ffffff` 死白卡片 | 用极细微色温差、1px 高光顶边、带底膜的雾面层次或纸面短距悬浮阴影营造真实触感 |
-| **4. 时间感与交互物理** | 操作时像快门咔哒、水滴荡开、薄雾散去，还是磁铁吸附？ | 全站生硬瞬切或千篇一律 `hover:scale-105` | 高频操作利落（150–200ms），招牌瞬间赋予专属时间曲线（缓慢浮现 / 柔和阻尼 / 微漪消散） |
-| **5. 业务隐喻转译** | 这种感觉如何改变**信息呈现或交互流程本身**？ | 只改 CSS 颜色，交互完全照抄老表格 | 让业务数据与交互本身活出这种气质（如异常像暗涌浮出、历史记录随滚动沉入远景） |
+| **1. 情绪结构与物理动词** | 核心动词是什么？（下沉、升腾、消散、合焦、呼吸？） | 决定页面动势方向（横向静谧 vs 纵向拔升）与情绪弧线 | 决定画面的动态张力（如“蒸腾水汽”而非死寂静态风景） |
+| **2. 尺度、视角与负空间** | 仰视/平视/远眺？主体占多少？文字放哪？ | 拉开极端尺度反差，确定非对称布局与核心留白区 | **先定 UI 排版安全区**：明确要求画面 65–80% 为低干扰负空间，主体避开文字区 |
+| **3. 光源方向与材质质感** | 光从哪个方向来？表面是湿岩、宣纸、雾面还是暗房微光？ | 统一页面 1px 受光高光边方向、阴影投射与底膜材质 | 精确描述光源方位（如“右上 22° 暖金斜光”）、空气透视与真实材质纹理 |
+| **4. 色阶、色温与反俗套色禁** | 冷暖如何碰撞？绝不能滑向什么廉价色？ | 输出精确色值 Token（底色 / 表面 / 受光色 / 点睛色）与双主题方案 | 声明去饱和/自然光学色域，**并写死边缘融合底色（Edge-Fade Hex = 页面 `--bg`）**与禁色清单 |
+| **5. 焦点孤立与留白秩序** | 全屏几个焦点？哪些杂音必须清场？ | 砍掉热闹导航与冗余卡片，守住 ≤ 1–2 个视觉主角 | 严格要求“无多余人物、无船、无飞鸟、无建筑杂物”，守住画面呼吸感 |
+| **6. 时间感与交互物理** | 操作时像快门、水滴荡开、薄雾升腾还是磁铁吸附？ | 高频控件 150–220ms 利落；招牌瞬间配专属物理曲线与 `reduced-motion` | 若画面需叠加动态 CSS 光影/雾层，预留干净过渡介质区（如平静水面/暗谷） |
+| **7. 业务隐喻与意境浓度** | 如何改变信息组织或交互？业务允许几成浓度？ | 按场景校准 `15–25%` / `45–60%` / `75–90%` 浓度，绑定代码库真实组件 | 决定是否需要大图：15% 工具台不配大图；50–85% 场景配无缝融合主视觉 |
 
 ---
 
-## 二、实战转译示范（把诗意与抽象直觉真正落地）
+## 二、UI 共生级「Art-Direction 生图 Prompt」公式
 
-### 示范 1：「念天地之悠悠，独怆然而泪下」
-- **情绪结构拆解**（绝不画古人哭泣插画！）：
-  - **天地之悠悠** → 极宏大的负空间与延伸出视口外的时间刻度线，制造“时空无尽，此刻极微”的尺度反差；
-  - **独** → 绝对单焦点孤立感，清场一切喧嚣导航与徽章；
-  - **怆然而泪下** → 极静之后那一瞬间轻微、不可挽留的触动与消逝感（如 900ms 如雾浮现、轻触如水滴入潭泛起极轻涟漪后消散、往事随滚动淡入远景）。
-- **按业务自动调节「意境浓度」**：
-  - **85% 沉浸表达（个人随笔 / 人生时间轴 / 纪念或艺术体验页）**：搭配 `generate_image` 定制大尺幅低饱和苍穹/远山雾霭图（上方 70% 留苍茫气场，左下角留极净负空间给一行细字与孤独主动作），辅以极缓呼吸动效；
-  - **50% 氛围融合（深夜写作 / 阅读器 / 独立博客）**：不铺满全屏大图，采用微带暮色或宣纸温度的极大留白单栏、长呼吸字距、仅在切换篇章或落笔时出现轻微水波/雾散过渡；
-  - **15–20% 气质渗透（每日高频 AI 工作台 / 效率工具）**：不碰任何古风元素也不画图，只抽离出它**“极静、极净、单焦点聚光、消除一切喧嚣干扰”**的骨架——打开时四周环境退暗，只有当前任务静静悬在中央，让深夜工作的人心里瞬间“一静”。
+凡需要配图（或用户希望顺便拿解码内容去生图），**必须按以下结构直接产出开箱即用的生图块**——绝不给泛泛的“中国风山水画”提示词：
 
-### 示范 2：「深夜在书房推开一扇磨砂门，安静但很有掌控感」
-- **业务映射**：侧栏和低频设置退成柔和雾面（带高对比底膜），当前操作区如台灯照亮的桌面清晰利落；快捷键呼出命令面板像精准合焦的镜头；
-- **材质与动效**：深暖炭灰（非死黑）+ 1px 极细暖白顶边微光 + 200ms 丝滑阻尼展开。
+```text
+[Art Medium & Aesthetic Anchor]
+  e.g. Fine-art minimalist landscape photography blended with subtle Song Dynasty ink-wash sensibility, museum gallery print quality
 
-### 示范 3：「让数据页有点呼吸感，像在看潮汐起伏，但别影响快速查数」
-- **业务映射**：保留精密 `tabular-nums` 快速查数能力，但把呆板的一排数字卡重塑为**带平滑趋势基线的节奏带**——正常波动如平缓潮面安静退后，异常峰谷像暗涌带微弱色温高亮浮出，点击瞬间展开精密明细。
+[Subject, Camera & Kinetic Verb]
+  e.g. Towering dark wet granite peak emerging from valley mist at dawn, translucent vapor slowly rising upward
 
----
+[Lighting Direction & Chromatic Discipline]
+  e.g. Single diagonal warm golden-amber sunbeam piercing from upper right, refracting cool mist into muted desaturated mineral plum-violet haze
 
-## 三、多媒介诚实分工（什么时候纯 UI 够，什么时候该用图？）
+[UI Negative-Space Safe Zone & Seamless Edge-Fade]
+  e.g. Vast unobstructed serene negative space occupying 70% on the left side for UI typography, bottom and left edges fading cleanly into solid #120f16
 
-不要硬用 CSS `div` 去模拟所有情绪！先做诚实判断：
-
-| 表达诉求 | 推荐主媒介 | 与 UI 的共生法则 |
-| :--- | :--- | :--- |
-| 掌控感、精密秩序、专注宁静、高频爽感 | **纯 UI 空间 + 排版 + 微动效** | 靠比例、对齐、1px 细线、景深和物理动效即可拉满高级感，多余配图反成噪音。 |
-| 苍茫、孤独、诗意、自然温度、强烈叙事氛围 | **艺术指导视觉图 (`generate_image`) + 极简退后 UI** | **先定 UI 构图，再写生图 Prompt**：明确要求画面留出 60–75% 低干扰负空间用于放文字，并要求边缘自然过渡到页面底色，让图与界面长成一体，严禁生硬贴一张有边框的矩形图。 |
-| 数据趋势、抽象流程、结构关系 | **定制极简 SVG / 生成式微图表** | 去掉多余网格线、边框和图例，让线条与数字本身成为视觉雕塑。 |
+[Strict Anti-Cliché Exclusions]
+  e.g. Strictly NOT neon purple, NOT cyberpunk, no people, no cartoon figures, no buildings, no text, no watermark
+```
 
 ---
 
-## 四、跨界感官素材库（作为调色盘原料，而非固定皮肤模板）
+## 三、实战统一解码示范（页面 + 生图一键打通）
 
-解码模糊直觉时，可自由混搭以下跨界原料：
-- **工业硬件与精密仪器**（Teenage Engineering / Braun / Leica）：哑光金属底槽、1px 刻度线、单一机械专色、清脆阻尼；
-- **实体纸感与文具工艺**（Things 3 / Muji / 独立印刷品）：微暖纸白、短距微悬浮阴影、组内紧组间松；
-- **编辑部印刷与瑞士网格**（Monocle / 现代海报）：衬线大标题 × 精密无衬线正文、7:3 非对称分栏、发丝分割线；
-- **暗房光学与美术馆灯光**（Apple Pro / 电影调色台）：深邃分层炭黑、1px 定向顶边微光、带底膜的通透雾面；
-- **自然有机与时间纹理**（日式陶艺 / 建筑清水混凝土 / 天光雾霭）：低饱和自然色相、缓慢呼吸节奏、柔和漫反射。
+### 示范 1：「日照香炉生紫烟」
+- **① 情绪结构与物理动词**：冷暖相激 + 纵向拔升（`斜照 → 折射 → 升腾`），绝非廉价赛博紫。
+- **② 尺度、视角与负空间**：微仰视突出峰峦纵深；峰体居右 1/3，左侧预留 65% 苍茫雾空给排版呼吸。
+- **③ 光源方向与材质**：右上角斜射暖金晨光（`#dfb37c`）打在湿润深色花岗岩（`#120f16`）与半透明水汽上，卡片顶边同步给 `1px` 暖金受光高光。
+- **④ 色阶与反俗套色禁**：底色 `#120f16` / 朝露浅底 `#f6f2ec` · 暖金 `#dfb37c` · 低饱和矿物烟紫 `#a488b0`；**严禁高饱和霓虹紫/荧光渐变**。
+- **⑤ 焦点秩序**：单主峰 + 单斜射光束，零多余装饰元素。
+- **⑥ 时间与交互物理**：拖动「日照时刻」滑块实时改变光束暖度与烟紫折射浓度；点击画布升起缓慢消散的薄岚（`2.5s`）。
+- **⑦ 意境浓度**：85% 晨岚画境（图文共生）/ 50% 悬瀑竖卷（纯 UI 2px 垂直飞瀑光带）/ 20% 晨岚灵感台（右上微光 + 1px 琥珀顶边 + 烟紫选中态）。
+- **可直接生图的 Prompt（16:9）**：
+  > `Fine-art minimalist landscape photography blended with subtle Song Dynasty ink-wash atmosphere, towering dark wet granite mountain peak on the right emerging from quiet valley mist at dawn, a single diagonal warm golden-amber morning sunbeam piercing from upper right illuminating rising translucent vapor into delicate muted desaturated mineral plum-violet haze, vast serene negative space on the left 65% fading seamlessly into #120f16 at bottom and left edges for web typography, strictly NOT neon purple, no people, no buildings, no cartoon incense burner, no text, no watermark, museum print quality.`
+
+### 示范 2：「念天地之悠悠，独怆然而泪下」
+- **① 情绪结构与物理动词**：横向浩瀚 + 极静下沉 + 轻微消逝（`远望 → 孤立 → 轻触荡开`）。
+- **② 尺度、视角与负空间**：极广角平视；80% 苍茫暮天与静水留白，主文字孤立压在左下角一隅。
+- **③ 光源方向与材质**：无直射强光，均匀苍银雾霭漫反射，静水面微泛冷光。
+- **④ 色阶与反俗套色禁**：深潭墨青 `#0c1016` / 宣纸雾白 `#f4f2ec` · 苍银 `#b8c9d9`；**严禁画古人登台流泪的字面插画**。
+- **⑤ 焦点秩序**：绝对单焦点孤立，清场一切导航、红点与推荐流。
+- **⑥ 时间与交互物理**：元素 `900ms` 如薄雾浮现；轻触水面荡开极轻双层涟漪（`1.65s`）缓缓淡去；右侧仅一条极细 `tabular-nums` 时空刻度。
+- **⑦ 意境浓度**：85% 苍茫画境 / 50% 宣纸刻漏（零图纯宇宙时间刻度）/ 20% 静水书桌（四周退暗的单焦点写作台）。
+- **可直接生图的 Prompt（16:9）**：
+  > `Minimalist fine-art atmospheric photography with subtle Chinese ink-wash sensibility, ultra-wide vast twilight sky and faint distant mountain silhouettes dissolving into endless pale silver-slate mist over still dark water, extreme negative space occupying 80% of the frame, serene melancholic solitude, muted desaturated deep indigo-charcoal and cool pearl fog palette, top and bottom edges softly fading into solid #0c1016 for seamless web UI integration, no people, no figures, no boats, no birds, no text, no watermark, museum gallery print quality.`
+
+---
+
+## 四、多媒介诚实分工 & 跨界原料库
+
+- **何时纯 UI 足够**：掌控感、精密秩序、专注宁静、高频效率工具（15–25% 浓度）——靠比例、1px 细线、景深和物理动效即可拉满质感，多余配图反成噪音。
+- **何时必须配图共生**：苍茫、孤独、诗意、山岚光影、自然温度（50–85% 浓度）——优先调用 `generate_image`（或输出上面的 Prompt 供用户生图），并严格以**边缘底色融合 + 负空间安全区**让图与排版长成同一件作品。
+- **跨界感官原料（自由混搭，不做固定模板）**：工业精密硬件（Teenage Engineering / Leica）、实体纸感文具（Things 3 / Muji）、编辑部瑞士印刷（Monocle）、暗房光学灯光（Apple Pro）、自然陶艺与天光雾霭。
