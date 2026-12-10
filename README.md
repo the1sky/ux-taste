@@ -12,23 +12,22 @@
 
 ## 30 秒上手
 
-### 1. 一键安装
+### 1. 一键安装与自动注册
 
-```bash
-npm install -g github:the1sky/ux-taste
-```
-
-> 安装完成后会通过零依赖 `postinstall` **自动注册 Skill** 到 `~/.agents/skills/ux-taste` 与 `~/.gemini/config/skills/ux-taste`（自动同步检测到的 Codex / Claude / Cursor），并初始化共享品味档案 `~/.ux-critic/taste_profile.toml`（已有配置绝不覆盖）。
->
-> 若使用 **npm 12+ / pnpm 10+ / Bun** 等默认禁用第三方 `postinstall` 脚本的包管理器，安装后再补跑一次 `ux-taste setup` 即可。
-
-<details>
-<summary>其他安装方式（curl 一行安装 / 让 Agent 自己装）</summary>
-
-- **curl 一行安装（自动完成安装 + 注册，不受包管理器脚本限制）**：
+- **真正一行搞定（安装 + 自动注册，推荐）**：
   ```bash
   curl -fsSL https://raw.githubusercontent.com/the1sky/ux-taste/main/install.sh | bash
   ```
+- **或用 npm 直接安装并注册**：
+  ```bash
+  npm install -g github:the1sky/ux-taste && ux-taste setup
+  ```
+
+> 默认自动安装 Skill 到 `~/.agents/skills/ux-taste` 与 `~/.gemini/config/skills/ux-taste`（自动同步检测到的 Codex / Claude / Cursor），并初始化共享品味档案 `~/.ux-critic/taste_profile.toml`（已有配置绝不覆盖）。
+
+<details>
+<summary>其他安装方式（让 Agent 自己装 / 装给所有 Agent）</summary>
+
 - **直接让你的 AI Agent 装**：
   > 帮我运行 `npm install -g github:the1sky/ux-taste && ux-taste setup` 安装 ux-taste，以后我做设计定调或描述模糊感觉时，优先用 ux-taste 帮我结合代码库做创意转译和感官试衣间。
 - **装给所有常见 Agent**：`ux-taste setup --agent all`

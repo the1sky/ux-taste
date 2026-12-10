@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const VERSION = "0.3.1";
+const VERSION = "0.3.2";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, "..");
 const SKILL_SRC = path.join(REPO_ROOT, "skill");
@@ -179,19 +179,10 @@ function parseArgs(argv) {
     if (token === "-h" || token === "--help") opts.help = true;
     else if (token === "-v" || token === "--version") opts.version = true;
     else if (token === "--dry-run") opts.dryRun = true;
-    else if (token === "--postinstall") opts.postinstall = true;
     else if (token === "--agent" && args[i + 1]) opts.agent = args[++i];
     else if (token === "--home-dir" && args[i + 1]) opts.homeDir = args[++i];
   }
   return { cmd, opts };
-}
-
-function shouldSkipPostinstall() {
-  if (process.env._PACOTE_NO_PREPARE_) return "pacote_git_prepare";
-  if (process.env.UX_TASTE_SKIP_POSTINSTALL === "1") return "opt_out_env";
-  if (process.env.CI === "true" || process.env.CI === "1") return "ci_env";
-  if (process.env.npm_config_global === "false") return "local_install";
-  return null;
 }
 
 function printHelp() {
@@ -220,32 +211,6 @@ function main() {
   }
 
   if (cmd === "setup") {
-    if (opts.postinstall) {
-      const skipReason = shouldSkipPostinstall();
-      if (skipReason) return;
-      try {
-        const skill = installTasteSkill({
-          agent: opts.agent || "auto",
-          homeDir: opts.homeDir || null,
-          dryRun: Boolean(opts.dryRun),
-        });
-        ensureSharedTasteProfile({
-          homeDir: opts.homeDir || null,
-          dryRun: Boolean(opts.dryRun),
-        });
-        const targets = Object.keys(skill.installed_targets).join(", ");
-        process.stdout.write(
-          `[ux-taste v${VERSION}] Skill auto-registered (${targets}) & shared taste profile ready.\n`
-        );
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
-        process.stderr.write(
-          `[ux-taste] Auto-registration skipped (${msg}). Run 'ux-taste setup' manually.\n`
-        );
-      }
-      return;
-    }
-
     const skill = installTasteSkill({
       agent: opts.agent || "auto",
       homeDir: opts.homeDir || null,
