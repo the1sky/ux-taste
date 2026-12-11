@@ -1,61 +1,63 @@
-# 活态动效与物理编排指南（Living Motion & Kinetic Choreography）
+# 活态动效与需求精准适配指南（5-Mode Living Motion & Choreography）
 
-> **核心原则**：静态页面像海报，**有物理质感的动态页面才像活的作品**。
-> 但高级动画**绝不是**满屏乱飘、脉冲红点或廉价弹跳，而是：**85% 静谧克制的秩序 + 15% 贴合真实物理与情绪节奏的活态瞬间**。
-
----
-
-## 一、四层活态动效架构（4-Layer Living Motion System）
-
-每次产出设计方案、代码落地或「感官试衣间 HTML」时，根据**意境浓度（15% / 50% / 85%）**分层编排动效：
-
-| 动效层 | 核心作用 | 代表手法（纯 CSS / WAAPI / 轻量 Canvas2D） | 15% 工具台 | 50% 融合页 | 85% 沉浸页 |
-| :--- | :--- | :--- | :---: | :---: | :---: |
-| **L1. 环境呼吸层**<br>*(Ambient Living Canvas)* | 打破死板静态感，赋予画面微弱生命呼吸 | `<canvas>` 极轻薄雾/光尘缓慢漂移、极慢光影倾角呼吸（`18–36s`）、背景主视觉极缓 Ken Burns 缩放（`1.0 → 1.045`）、指针微幅视差（`±6px`） | ❌ 零持续动画 | 🟡 局部 1 处极轻环境光/微雾 | ✅ 完整活画境（雾/光/水波/微尘） |
-| **L2. 入场与切态编排**<br>*(Choreographed Transitions)* | 打开页面与切换状态时的音乐节拍与空间连贯 | 遮罩字阶逐行揭幕（`clip-path` + `translateY` + `45–75ms` 错峰 ≤4 组）、Tab/方向切换共享滑块（实时 `getBoundingClientRect` 滑动指示器）、展开区平滑过渡 | ✅ 利落入场 + 共享滑块 | ✅ 完整错峰揭幕 + 共享滑块 | ✅ 舒展电影感揭幕 + 场景渐融 |
-| **L3. 物理手感微交互**<br>*(Tactile Physics)* | 每次悬停、点击、拖拽都像触碰真实器物 | 指针跟随 `1px` 受光高光边（Specular Rim）、磁吸微偏（≤`4px`）、带惯性阻尼（`lerp`）的时间/光影滑块、点击水纹涟漪/轻岚升腾、等宽数字平滑滚动 | ✅ `140–220ms` 精密手感 | ✅ 手感 + 1 处招牌交互 | ✅ 阻尼物理 + 沉浸式招牌交互 |
-| **L4. 护栏与降级层**<br>*(Craft & A11y Guardrails)* | 守住 60fps 流畅、无障碍与高品味底线 | 仅动画 GPU 合成属性（`transform`/`opacity`/`clip-path`）、`@media (prefers-reduced-motion: reduce)` 自动收敛、试衣间内置「↻ 重播入场」与「动效开关」 | ✅ 强制 | ✅ 强制 | ✅ 强制 |
+> **核心原则**：动效的“高级”不是替用户预设唯一标准，而是**听懂用户话里的动态潜台词、或让用户在试衣间里 3 秒摸着选出最对味的动态性格**。
+> 做到 **85% 静谧克制的秩序 + 15% 贴合用户意图的物理生命力**，既拒绝死板静态海报，也拒绝满屏廉价 AI 乱飘特效。
 
 ---
 
-## 二、物理曲线与双速轨标准（与 `ux-critic` 严格对齐）
+## 一、智能动效分流（C 方案：不打断心流，精准兜底）
 
-为了既让界面**活起来**，又不让高频工具显得**拖沓**，严格执行**双速轨**：
+面对用户任意需求，按以下两条路径自动分流（**绝不丢给用户冗长问卷**）：
 
-1. **高频工具轨（快、稳、准）**：
-   - 适用：按钮按压、Tab/筛选切换、下拉菜单、Tooltip、侧栏显隐。
-   - 时长：**`140ms – 220ms`**
-   - 曲线：`cubic-bezier(0.22, 1, 0.36, 1)`（丝滑减速落地，零多余回弹）。
-2. **创意仪式轨（舒展、有呼吸感）**：
-   - 适用：首屏诗意/品牌揭幕、招牌微交互（涟漪消散、岚气升腾、光影联动）、场景模式切换。
-   - 时长：**`450ms – 1600ms`**（环境呼吸层可 `16s – 36s` 极慢循环）。
-   - 曲线：舒展阻尼曲线 `cubic-bezier(0.16, 1, 0.3, 1)` 或 `requestAnimationFrame` 实时 `lerp` 惯性插值（如 `current += (target - current) * 0.08`）。
-   - **护航标记**：凡属于创意仪式轨的动效，务必在代码里附带 `data-ux-keep="signature-motion"` 或 `/* ux-critic-keep: signature-motion */`，确保后续 `ux-critic` 审查只校验卡顿与 `reduced-motion` 兜底，绝不误杀你的动效灵魂！
+1. **分支 A · 用户描述自带动态信号 / 动词 / 体感词**：
+   - 如*“日照香炉**生**紫烟”*、*“像**潮汐**一样看数据”*、*“要**丝滑跟手**”*、*“像 Apple 官网那样**滚动推镜**”*、*“AI 正在**呼吸思考**”*；
+   - → **不打断**，直接按「驱动源 × 物理脾气」自动锁定最贴切的默认动效档位，并在开屏直接呈现活态效果。
+2. **分支 B · 用户未提动画，或意图可静可动**（如*“高级感笔记首页”*、*“念天地之悠悠”*）：
+   - → **不打断直接出试衣间**，但把动态维度摊开给用户“摸着选”：
+     - 试衣间顶部附极轻 **5 档动效性格胶囊（`极静` · `精密` · `呼吸` · `运镜` · `灵动`）+ `↻ 重播入场`**；
+     - 用户无需懂任何动效术语，点一遍 3 秒就能指着说*“就要 `精密` 的手感，再掺一点 `呼吸` 的光影”*！
 
 ---
 
-## 三、高品味动效实战配方库（零第三方依赖、直接可写）
+## 二、5 档动效性格光谱（5-Mode Motion Spectrum）
 
-按页面意境按需选用 **1–2 组**（宁精勿杂）：
+用 5 个互不重叠的大白话档位，覆盖绝大多数高品味产品与网页动态诉求（试衣间以 `data-motion="still" | "tactile" | "ambient" | "cinematic" | "expressive"` 控制）：
 
-1. **光学受光边（Specular Pointer Rim）** — *适合精密工具 / 暗房 / 硬件感*
-   - 监听容器 `pointermove`，更新 CSS 变量 `--mx` / `--my`，用极淡 `radial-gradient` 仅点亮卡片 `1px` 边框或顶边受光边缘（不糊掉背景文字）。
-2. **共享滑块与弹性锚点（Shared Sliding Pill）** — *适合一切 Tab / 试衣间 A/B/C 切换*
-   - 用一个独立绝对定位指示器，通过读取激活按钮的 `offsetLeft` / `offsetWidth` 驱动 `transform: translateX(...)` 平滑滑动，比硬切背景色高级十倍。
-3. **遮罩字阶揭幕（Masked Line Stagger）** — *适合 Hero / 叙事标题 / 方向切换重播*
-   - 标题外层 `overflow: hidden`，内层从 `translateY(105%)` + `opacity: 0` 丝滑滑出到 `0`，主标题 → 副标题 → 核心控件按 `60ms` 节奏依次落位。
-4. **活画境微粒子 / 薄岚 Canvas（Subtle Atmospheric Canvas）** — *适合 50–85% 意境页*
-   - 仅 ~40 行原生 `<canvas>` + `requestAnimationFrame`，在极低透明度（`0.06–0.20`）下绘制缓慢上升的水汽薄岚、斜光浮尘或轻柔波纹；监听 `prefers-reduced-motion: reduce` 或切后台（`document.hidden`）自动暂停，零电量浪费。
-5. **物理阻尼操控（Inertia Scrubbing）** — *适合滑块 / 滚轮 / 时间轴交互*
-   - 拖动滑块或滚动时，不让光影/参数生硬跳帧，而是用 `requestAnimationFrame` 做 `lerp` 阻尼追随，松手后有 180ms 丝滑余韵停稳。
+| 档位 | 属性值 | 核心体感 | 什么时候动（驱动源） | 代表实现手法（零外部阻塞依赖） | 典型适配场景 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **1. `极静`** | `still` | 画廊/纸面定格感，极低视觉打扰 | 几乎不动（仅 `150ms` 干净基础状态切换） | 零持续循环动画，极简 `opacity` / `color` 过渡 | 深度阅读、强克制美学、低敏偏好 |
+| **2. `精密`** | `tactile` | 相机快门与磁吸仪器手感，平时极安静、触碰即精准回应 | **操作瞬间才动**（悬停/点击/切 Tab） | `140–220ms` 共享滑动指示器（Shared Sliding Pill）、指针跟随 `1px` 光学受光边（Specular Rim）、`0.985` 干脆按压反馈 | Linear / Raycast / Things 3 / 高频工具台 |
+| **3. `呼吸`** | `ambient` | 会呼吸的活画境，温柔持续流转但不抢戏 | **自己缓缓地动**（无人操作也在微弱流动） | ~40 行原生 `<canvas>` 极轻薄岚/光尘/微澜（低透明度 `0.06–0.20`）、主视觉极缓 Ken Burns 缩放（`18–36s`）、光影倾角缓慢呼吸 | 诗意/情绪页、冥想/个人空间、AI 运转态 |
+| **4. `运镜`** | `cinematic` | 电影级叙事与舞台揭幕节奏 | **滚轮 / 切场时推进** | 遮罩字阶逐行揭幕（`clip-path` + `translateY` + `50–75ms` 错峰 ≤4 组）、滚动/切换驱动分层视差与景深渐融 | Apple 产品发布页、品牌首页、叙事作品集 |
+| **5. `灵动`** | `expressive` | 有温度的活物，随时给出物理阻尼与游乐回应 | **随时回应你的触碰与拖拽** | `requestAnimationFrame` 实时 `lerp` 惯性阻尼操控、点击水纹涟漪/薄岚升腾、微磁吸偏转（≤`4px`）、实时微粒交互 | 创意互动页、AI 陪伴/创作画布、互动展陈 |
+
+> **支持自然语言混搭**：用户完全可以在多轮校准中混搭两档（例如“日常状态用 `精密`，首屏背景加 20% 浓度的 `呼吸`”），按实际比例合成即可。
 
 ---
 
-## 四、反 AI 廉价动效黑名单（绝对禁止）
+## 三、动态媒介诚实（Motion Medium Honesty）& 🎬 图生视频 Motion Prompt
 
-以下动效一旦出现直接拉低品味，**一律禁止**：
-- ❌ 满屏到处跳动的 `animate-pulse` 呼吸圆点 / 状态灯；
-- ❌ 无意义上下悬浮晃动的卡片或图标（`float` 无限上下摇）；
-- ❌ 廉价彩虹跑马灯渐变边框（conic-gradient 霓虹旋转）；
-- ❌ 给 `width` / `height` / `top` / `left` / 大面积 `backdrop-filter` 做高频帧动画导致掉帧卡顿；
-- ❌ 入场动画超过 5 组元素依次慢吞吞排队（让人干等 >1.2s 才能操作）。
+和“配图诚实”一样，**不同级别的动态需要不同画笔，绝不拿廉价 CSS 硬凑电影特效**：
+
+1. **交互顺滑 / 转场 / 揭幕** → 纯 CSS Transitions / Animations、View Transitions、轻量物理弹簧 JS（最轻、最稳）；
+2. **柔和自然流动（雾气、微尘、水纹、光带、线条生长）** → SVG 滤镜/路径动画 或 轻量原生 Canvas 2D；
+3. **电影级写实流体 / 3D 光影 / 大气云海** → 坦诚说明纯 CSS/Canvas 2D 硬搓会显廉价，推荐轻量 WebGL Shader，或直接在 Art-Direction 块里顺手附上 **1 行 `🎬 图生视频 Motion Prompt`**（适配 Veo / Runway / Kling / Sora 生成 5 秒无缝慢速循环背景视频）：
+   ```text
+   [Seamless Loop Camera & Subject Motion]
+     e.g. Ultra-slow seamless 6-second loop, static tripod camera with imperceptible 2% slow push-in, delicate translucent plum-violet valley mist slowly drifting upward through a warm diagonal golden sunbeam, calm meditative motion, no sudden cuts, no flickering, preserves clean left negative space for web UI overlay
+   ```
+
+---
+
+## 四、真实代码库轻量化落地 & 60fps / 无障碍护栏
+
+1. **贴合目标项目现有动效栈**：
+   - 落回真实业务项目时，**优先复用项目里已经装好的动效方案**（如已有 Framer Motion / Motion / GSAP / Tailwind transitions 就顺着用，没有则写零依赖 CSS + 极简 Hook），绝不为了一个微交互强行塞进重型第三方动画库。
+2. **双速轨法则（与 `ux-critic` 严格对齐）**：
+   - **高频工具控件**（按钮/Tab/下拉/列表切换）：`140–220ms`，`cubic-bezier(0.22, 1, 0.36, 1)` 干净利落；
+   - **仪式感/意境动效**（入场编排、环境光雾、招牌物理交互）：`450–1600ms` 舒展曲线或 `lerp` 惯性阻尼，并标注 `data-ux-keep="signature-motion"` 或 `/* ux-critic-keep: signature-motion */`，防止后续 `ux-critic` 审查误杀！
+3. **60fps 性能与无障碍兜底**：
+   - 只动画 GPU 合成属性（`transform`、`opacity`、`clip-path`），严禁高频动画 `width` / `height` / `top` / `left` / 大面积 `backdrop-filter`；
+   - 强制 `@media (prefers-reduced-motion: reduce)` 自动退回 `极静` 档，且切后台（`document.hidden`）自动暂停 `requestAnimationFrame`。
+4. **反 AI 廉价动效黑名单**：
+   - 严禁满屏跳动的 `animate-pulse` 呼吸红点、无意义无限上下漂浮卡片、彩虹跑马灯边框、超过 5 组元素慢吞吞排队入场。

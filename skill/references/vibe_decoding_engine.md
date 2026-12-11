@@ -40,6 +40,9 @@
 
 [Strict Anti-Cliché Exclusions]
   e.g. Strictly NOT neon purple, NOT cyberpunk, no people, no cartoon figures, no buildings, no text, no watermark
+
+[Optional · 🎬 Image-to-Video Motion Prompt (for Veo / Runway / Kling / Sora seamless background loop)]
+  e.g. Ultra-slow seamless 6-second loop, static tripod camera with imperceptible 2% push-in, translucent mist gently rising through diagonal golden sunbeam, calm meditative motion, no cuts, no flicker, preserves clean left negative space for UI
 ```
 
 ---
@@ -56,6 +59,8 @@
 - **⑦ 意境浓度**：85% 晨岚画境（图文共生）/ 50% 悬瀑竖卷（纯 UI 2px 垂直飞瀑光带）/ 20% 晨岚灵感台（右上微光 + 1px 琥珀顶边 + 烟紫选中态）。
 - **可直接生图的 Prompt（16:9）**：
   > `Fine-art minimalist landscape photography blended with subtle Song Dynasty ink-wash atmosphere, towering dark wet granite mountain peak on the right emerging from quiet valley mist at dawn, a single diagonal warm golden-amber morning sunbeam piercing from upper right illuminating rising translucent vapor into delicate muted desaturated mineral plum-violet haze, vast serene negative space on the left 65% fading seamlessly into #120f16 at bottom and left edges for web typography, strictly NOT neon purple, no people, no buildings, no cartoon incense burner, no text, no watermark, museum print quality.`
+- **🎬 可选图生视频 Motion Prompt（5–6s 无缝循环活画境）**：
+  > `Ultra-slow seamless 6-second loop, locked tripod camera, delicate translucent plum-violet vapor rising steadily from the sunlit valley through the diagonal golden morning beam, imperceptible light shimmer on wet granite, calm meditative pace, zero sudden movement, preserves untouched serene left negative space for UI typography.`
 
 ### 示范 2：「念天地之悠悠，独怆然而泪下」
 - **① 情绪结构与物理动词**：横向浩瀚 + 极静下沉 + 轻微消逝（`远望 → 孤立 → 轻触荡开`）。
@@ -67,6 +72,8 @@
 - **⑦ 意境浓度**：85% 苍茫画境 / 50% 宣纸刻漏（零图纯宇宙时间刻度）/ 20% 静水书桌（四周退暗的单焦点写作台）。
 - **可直接生图的 Prompt（16:9）**：
   > `Minimalist fine-art atmospheric photography with subtle Chinese ink-wash sensibility, ultra-wide vast twilight sky and faint distant mountain silhouettes dissolving into endless pale silver-slate mist over still dark water, extreme negative space occupying 80% of the frame, serene melancholic solitude, muted desaturated deep indigo-charcoal and cool pearl fog palette, top and bottom edges softly fading into solid #0c1016 for seamless web UI integration, no people, no figures, no boats, no birds, no text, no watermark, museum gallery print quality.`
+- **🎬 可选图生视频 Motion Prompt（5–6s 无缝循环活画境）**：
+  > `Ultra-slow seamless 6-second loop, completely still horizon, almost imperceptible silver-slate fog drifting horizontally across distant mountain silhouettes and dark mirror water, profound quiet solitude, no camera shake, no birds, no sudden cuts, preserves 80% calm negative space for minimal UI.`
 
 ---
 
