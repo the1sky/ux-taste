@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const VERSION = "0.3.2";
+const VERSION = "0.3.3";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, "..");
 const SKILL_SRC = path.join(REPO_ROOT, "skill");
@@ -159,6 +159,7 @@ export function installTasteSkill({ agent = "auto", homeDir = null, dryRun = fal
     const dest = allTargets[key];
     installedTargets[key] = dest;
     if (!dryRun) {
+      fs.rmSync(dest, { recursive: true, force: true });
       copyDirRecursive(SKILL_SRC, dest);
     }
   }
@@ -249,7 +250,15 @@ function main() {
   process.exit(1);
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-if (isMain) {
+function isExecutedDirectly() {
+  if (!process.argv[1]) return false;
+  try {
+    return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+  }
+}
+
+if (isExecutedDirectly()) {
   main();
 }

@@ -92,4 +92,42 @@ describe("ux-taste zero-dependency Agent Skill suite", () => {
       fs.rmSync(fakeHome, { recursive: true, force: true });
     }
   });
+
+  it("executes setup and --version properly when invoked through an npm global bin symlink", () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "ux-taste-symlink-"));
+    try {
+      const symlinkBin = path.join(tmpDir, "ux-taste");
+      fs.symlinkSync(CLI_BIN, symlinkBin);
+
+      const ver = spawnSync(symlinkBin, ["--version"], { encoding: "utf-8", timeout: 15000 });
+      assert.equal(ver.status, 0, ver.stderr);
+      assert.match(ver.stdout.trim(), /^\d+\.\d+\.\d+$/);
+
+      const fakeHome = path.join(tmpDir, "home");
+      fs.mkdirSync(path.join(fakeHome, ".codex"), { recursive: true });
+      const setup = spawnSync(symlinkBin, ["setup", "--agent", "auto", "--home-dir", fakeHome], {
+        encoding: "utf-8",
+        timeout: 15000,
+      });
+      assert.equal(setup.status, 0, setup.stderr);
+      assert.ok(setup.stdout.trim().length > 0, "symlinked CLI must not silently no-op");
+      const parsed = JSON.parse(setup.stdout);
+      assert.ok("agents" in parsed.skill.installed_targets);
+      assert.ok("codex" in parsed.skill.installed_targets);
+      assert.ok(fs.existsSync(path.join(fakeHome, ".codex", "skills", "ux-taste", "SKILL.md")));
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps SKILL.md YAML frontmatter valid and under 1024 characters for strict agent loaders", () => {
+    const raw = fs.readFileSync(path.join(REPO_ROOT, "skill", "SKILL.md"), "utf-8");
+    const match = raw.match(/^---\n([\s\S]*?)\n---/);
+    assert.ok(match, "SKILL.md must have YAML frontmatter");
+    const descLine = match[1].split("\n").find((l) => l.startsWith("description:"));
+    assert.ok(descLine, "frontmatter must include description");
+    const desc = descLine.slice("description:".length).trim();
+    assert.ok(desc.length <= 1024, `description length ${desc.length} exceeds 1024 chars`);
+    assert.equal(desc.includes('"'), false, "avoid unescaped double quotes in plain YAML scalar");
+  });
 });
