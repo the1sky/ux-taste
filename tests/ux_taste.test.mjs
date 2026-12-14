@@ -150,6 +150,9 @@ describe("ux-taste zero-dependency Agent Skill suite", () => {
     assert.match(raw, /\[HARD GATE[\s\S]*先解码，后出图/);
     assert.match(raw, /5 维溯源强绑定/);
     assert.match(raw, /Keep Clause/);
+    // Guard standalone 85%/15% image contrast & artwork-aware optical adaptation
+    assert.match(raw, /媒介随境 & 单图自带意境反差/);
+    assert.match(raw, /动效与遮罩顺应原画明暗基调（严禁粗暴统一压黑）/);
     const decodeIdx = raw.indexOf("## 0. 七维意境解码");
     const promptIdx = raw.indexOf("### 🖼️ 一键复制去生图");
     assert.ok(decodeIdx > 0 && promptIdx > decodeIdx, "7-dimension decode section must precede image prompt section");

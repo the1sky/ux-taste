@@ -49,6 +49,7 @@ description: High-taste Creative Director and Ineffable-to-Craft Translation ski
 
 **顺手产出「可直接去专门平台生图/生视频的 Art-Direction 资产包」（严格遵循 `references/visual_asset_craft.md`）**：
 - **5 维溯源强绑定（缺项禁止出图）**：独立完整画作主 Prompt **必须逐项承接解码的 ①–⑤ 维**——尤其是 **③ 真实光源方位与物理材质**（消灭漂浮廉价 CGI 特效）、**④ 精确色温 + 针对当前主题现写的至少 2–3 条 `strictly NOT` 反俗套排雷词**（如现实峰会禁地产效果图/发光飘带鸟，诗意题材禁赛博霓虹/古风塑料感）、**⑤ 焦点克制**；⑥ 维分流给动效/图生视频，⑦ 维决定是否配图与 UI 结构；
+- **媒介随境 & 单图自带意境反差**：严禁把诗意/哲学题材默认拍成“大白天均匀亮光的风景/生态打卡照”！需要真实物理在场感（河山、建筑、器物、纪实）选**写实电影摄影 + 幽寂/暮色暗调 × 孤光主色**；偏哲学、心境、空灵抽离则主动选**非写实东方留白（宋画绢本 / 淡墨设色 / 极简版画）**——让单张静图自身就立住 **85% 虚寂留白或暗调 × 15% 孤光/点色** 的意境反差，不靠前端黑遮罩硬撑；
 - **永远输出（默认完整画作版）**：把**单段完整英文主图 Prompt**放第一位并用 `text` 代码块包裹——**完整保留用户的核心主角与意象、完整构图、不强加网页黑底边**（绝不因网页想用 `<canvas>` 叠动画而把主角写成 `NO boat / NO protagonist`），确保复制到 Google AI Studio / Gemini App / ChatGPT / Midjourney / Flux 直接出完整好画；
 - **网页叠层按需拆分**：若试衣间/网页需要留白融合 `--bg` 或前端叠加动效，再把「网页 UI 叠层底图 / 独立透明底前景（`no floor, no plinth, no cast shadow`）/ 图层拆解（`Thinking: High`）/ 🎬 图生视频 Motion Prompt」放在清晰的「按需选用」里；
 - 若宿主机自带生图工具（如 Antigravity `generate_image`）或本机已配置 `ux-taste imagine`（`GEMINI_API_KEY` / `OPENAI_API_KEY`），直接出图并无缝融入试衣间！
@@ -71,6 +72,7 @@ description: High-taste Creative Director and Ineffable-to-Craft Translation ski
 **默认同步交付「活态感官试衣间」单文件 HTML**（遵守 `references/style_playground_protocol.md` 与 `references/motion_choreography.md`，除非用户明确说“先只聊文字”）：
 - 使用目标项目的**真实业务名称、真实文案与核心局部切片**（严禁 Lorem Ipsum）；
 - 支持顶部**共享滑动指示器**一键瞬切 **`方向 A` / `方向 B` / `方向 C`** + **`☀️ 浅色 / 🌙 暗色`** + **5 档动效性格（`极静` · `精密` · `呼吸` · `运镜` · `灵动`）** + **`↻ 重播入场`**；
+- **动效与遮罩顺应原画明暗基调（严禁粗暴统一压黑）**：浅底/绢本留白图不糊厚黑遮罩、退隐态保底白只褪点色、在暗色主题下采用博物馆暗框装裱 + 微降曝光；暗寂/低键图退隐态只去色不压死黑（`brightness ≥ 0.90`），守住原画光影层次；
 - 5 档动效各有肉眼可辨的真实体感差异（且严格守住 60fps 与 `prefers-reduced-motion: reduce` 兜底），让用户 3 秒摸着选出最对味的节奏！
 
 ### 第 4 步：直觉多轮校准 → 拍板沉淀 & 无缝交棒 `ux-critic`
