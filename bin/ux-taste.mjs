@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { detectImageEngines, runImagine } from "./imagine.mjs";
 
-const VERSION = "0.6.2";
+const VERSION = "0.6.3";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, "..");
 const SKILL_SRC = path.join(REPO_ROOT, "skill");

@@ -109,9 +109,9 @@ description: High-taste Creative Director and Ineffable-to-Craft Translation ski
 - **⑦ 业务隐喻与意境浓度**：<15% / 50% / 85% 调配说明>
 
 ### 🖼️ 一键复制去生图（独立完整画作版 · 单段直接可用）
-> 建议设置：画幅 `<如 16:9>` · Nano Banana 3 选 `2K` · GPT Image 2.6 选 `1536x1024`
+> 建议设置：画幅 `<如 16:9>` · **Nano Banana 3 分辨率：草图 `2K`，高清成品选 `4K` 或 `8K`**（记得同步在平台勾选分辨率）· GPT Image 2.6 选 `1536x1024`
 
-（此处放单独的 `text` 代码块：单段完整英文画作 Prompt，完整保留主角与意象、无网页黑边，含 `strictly NO` 排雷词，直接一键整段复制即可）
+（此处放单独的 `text` 代码块：单段完整英文画作 Prompt，完整保留主角与意象、无网页黑边，附 `ultra-detailed 4K/8K fine-art resolution` 细节词与 `strictly NO` 排雷词，直接一键整段复制即可）
 
 - **按需选用（非必复制）**：
   - **网页 UI 叠层底图 / 透明底前景 Prompt**（仅前端需融合 `--bg` 留白或 `<canvas>` 叠动画时使用）：`<可选>`
