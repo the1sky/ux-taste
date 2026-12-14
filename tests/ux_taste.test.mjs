@@ -145,6 +145,14 @@ describe("ux-taste zero-dependency Agent Skill suite", () => {
     const desc = descLine.slice("description:".length).trim();
     assert.ok(desc.length <= 1024, `description length ${desc.length} exceeds 1024 chars`);
     assert.equal(desc.includes('"'), false, "avoid unescaped double quotes in plain YAML scalar");
+
+    // Guard mandatory 7-dimension pre-decode HARD GATE + 5-dimension traceability + micro-edit exemption
+    assert.match(raw, /\[HARD GATE[\s\S]*先解码，后出图/);
+    assert.match(raw, /5 维溯源强绑定/);
+    assert.match(raw, /Keep Clause/);
+    const decodeIdx = raw.indexOf("## 0. 七维意境解码");
+    const promptIdx = raw.indexOf("### 🖼️ 一键复制去生图");
+    assert.ok(decodeIdx > 0 && promptIdx > decodeIdx, "7-dimension decode section must precede image prompt section");
   });
 
   it("gracefully falls back to prompt_only when no image API keys exist, and builds valid dry-run specs for Nano Banana 3 & GPT Image 2.6", () => {
