@@ -23,8 +23,8 @@ description: High-taste Creative Director and Ineffable-to-Craft Translation ski
    - 明确 3 件事：① 核心业务对象与最高频的 2 个用户动作是什么；② 哪块是**高频效率区（必须稳、不能为了炫技牺牲效率）**；③ 哪块是**品牌/情绪/关键瞬间区（适合释放创意张力）**。
 2. **读取共享个人品味档案**：
    - 检查并读取 **`~/.ux-critic/taste_profile.toml`**（若存在），立刻吸收用户过往拍板喜欢的审美偏好、雷区与正反例。
-3. **盘点可用多媒介工具**：
-   - 检查当前环境是否具备生图工具（如 `generate_image`）——当用户的意境光靠 CSS/组件表达干瘪时，主动规划**艺术指导配图与界面留白共生**，绝不硬用纯 div 拼凑生硬假画。
+3. **盘点可用多媒介生图能力（详见 `references/visual_asset_craft.md`）**：
+   - 按三层优先级自动识别：① 宿主机自带生图工具（如 Antigravity 已原生内置 Nano Banana 3 `generate_image`，零配置优先使用）；② 本机 CLI `ux-taste imagine`（在 Codex / Claude Code / Cursor 中若配了 `GEMINI_API_KEY` → 直连 `gemini-nano-banana-3`，若配了 `OPENAI_API_KEY` → 直连 `gpt-image-2.6-sunburst`）；③ 若均不可用则无缝降级为纯 Prompt 交付——**且无论哪种模式，都必须输出可直接复制去专门平台的完整「Prompt + 参数卡片」**。
 
 ---
 
@@ -42,22 +42,22 @@ description: High-taste Creative Director and Ineffable-to-Craft Translation ski
 6. **时间感、5 档活态动效与交互物理（详见 `references/motion_choreography.md`）**：按 **C 方案智能分流**——若用户描述自带动态信号/动词，直接匹配最贴切的动效档位开屏呈现；若用户未提动画或可静可动，则在试衣间提供 **5 档动效性格（`极静` · `精密` · `呼吸` · `运镜` · `灵动`）** 供 3 秒点选对比与自然语言混搭，并按动态媒介诚实选用合适画笔（CSS / SVG / Canvas 2D / 轻量 WebGL / 图生视频建议）；
 7. **业务隐喻转译与意境浓度（Domain Metaphor & Intensity）**：把这种感觉**真正映射到业务信息组织与核心交互机制上**，并校准浓度（`15–25%` / `45–60%` / `75–90%`）。
 
-**顺手产出可直接生图/生视频的「Art-Direction Prompt 块」**：
-- 紧跟七维解码，直接给出 **1 套与页面底色/留白区严丝合缝的正向生图 Prompt（英文，适配 `generate_image` / Imagen / Midjourney / Flux）+ 反向排雷（Avoid）**；
-- 若画面适合电影级缓慢流体/云雾活画境，顺手多附 **1 行 `🎬 图生视频 Motion Prompt`**（适配 Veo / Runway / Kling / Sora 生成 5–6 秒无缝循环背景视频）；
-- 若当前环境支持 `generate_image` 且方向需要艺术视觉共生，**直接拿这段解码好的 Prompt 生成高质量主视觉图并融入试衣间**；若无生图工具，用户也可一键复制去任意生图/图生视频模型出图！
+**顺手产出「可直接去专门平台生图/生视频的 Art-Direction 资产包」（严格遵循 `references/visual_asset_craft.md`）**：
+- **永远输出**：完整的英文 Image Prompt + 反向排雷（Avoid）+ **Nano Banana 3 推荐参数**（`Size` / `Background: Opaque or Transparent` / `Thinking: Medium or High` / `Task`）+ **OpenAI GPT Image 2.6 推荐参数**（`sunburst`/`flare`、`transparent`/`gif`/`svg`）+ 可选 **🎬 图生视频 Motion Prompt**，确保用户随时可拿去 Google AI Studio / Gemini App / ChatGPT / Midjourney / Flux / 可灵 / Veo 平台生图；
+- **善用 Nano Banana 3 新超能力**：需要叠加到活态画布上的独立主角/图标优先走**原生透明底 PNG**（`no floor, no plinth, no cast shadow`）；需要多层景深视差时走**具名图层拆解 + `Thinking: High`**；有现存项目时传入项目截图参考图 + 写死页面 `#hex`；多轮校准改图时**强制以 Keep Clause 结尾**做对象级微调而不整图重抽；
+- 若宿主机自带生图工具（如 Antigravity `generate_image`）或本机已配置 `ux-taste imagine`（`GEMINI_API_KEY` / `OPENAI_API_KEY`），直接出图并无缝融入试衣间！
 
 ### 第 2 步：自动校准「意境浓度」、动效默认档位 & 多媒介诚实分工
 同一个意境落到不同业务，浓度与默认动效必须精准调配（绝不拿艺术展页面的做法毁掉高频后台）：
 - **`15–25% · 气质渗透`（高频工作台 / 后台 / 数据工具）**：默认落位 **`精密`** 档（零持续背景动画；靠空间骨架、共享滑块与指针跟随 `1px` 受光边提供 `140–220ms` 精密手感）；
 - **`45–60% · 氛围融合`（AI 创作产品 / 阅读写作 / 品牌官网）**：按语义默认落位 **`运镜`** 或 **`呼吸`** 档，视觉材质、非对称构图与招牌物理微交互深度融合；
 - **`75–90% · 沉浸表达`（叙事页 / 个人空间 / 冥想 / 独立发布页）**：按语义默认落位 **`呼吸`** / **`运镜`** / **`灵动`** 档，大尺幅艺术视觉与活态微雾/光尘/波纹共生。
-- **媒介诚实原则**：单靠纯 UI 表达单薄时走“艺术指导配图 + 活态光雾层 + 极简退后 UI”；单靠 CSS/Canvas 2D 硬搓写实流体显廉价时，坦诚给轻量 WebGL 或 **🎬 图生视频 Motion Prompt**。
+- **媒介诚实原则**：单靠纯 UI 表达单薄时走“艺术指导配图 / 透明底前景 / 图层视差 + 极简退后 UI”；单靠 CSS/Canvas 2D 硬搓写实流体显廉价时，坦诚给轻量 WebGL 或 **🎬 图生视频 Motion Prompt**（小型原生循环贴纸可用 GPT Image 2.6 `gif`）。
 
 ### 第 3 步：给出 3 套「不同解码角度」的落地创意 + 活态交互式「感官试衣间」HTML
 绝不给 3 个换色换皮的伪方案！针对同一个模糊感觉与当前代码库，给出 **3 种本质不同的解码路径**：
-- **方向 A（高浓度画境 / 活态图文共生或沉浸破局）**：结合生图资产、环境呼吸/运镜层与阻尼光学交互呈现最饱满的生命力；
-- **方向 B（中浓度结构转译 · 纯 UI 空间与动效破局）**：不靠大图，用非常规构图、纵/横时空标尺、遮罩字阶揭幕或动态信息形态表达同一种意境；
+- **方向 A（高浓度画境 / 活态图文共生或沉浸破局）**：结合生图资产（或透明底前景/多层视差）、环境呼吸/运镜层与阻尼光学交互呈现最饱满的生命力；
+- **方向 B（中浓度结构转译 · 纯 UI 空间与动效破局）**：不靠大图，用非常规构图、纵/横时空标尺、遮罩字阶揭幕或动态 SVG（必要时辅以 `SVG_LAYERING`）表达同一种意境；
 - **方向 C（低浓度气质渗透 · 高频实用工作台版）**：零背景噪点，靠精密比例、共享滑块与 `1px` 指针受光边证明这份品味同样扛得住每天用 50 次。
 
 每套方向必须直接落地到**当前代码库里的具体模块/组件**（写明改哪几处、复用哪几处、优先复用项目已有动效栈如 Framer Motion / GSAP / Tailwind 或零依赖 CSS），并提炼出 **✨ 1 个最核心的招牌记忆点（Signature Moment）**。
@@ -68,8 +68,8 @@ description: High-taste Creative Director and Ineffable-to-Craft Translation ski
 - 5 档动效各有肉眼可辨的真实体感差异（且严格守住 60fps 与 `prefers-reduced-motion: reduce` 兜底），让用户 3 秒摸着选出最对味的节奏！
 
 ### 第 4 步：直觉多轮校准 → 拍板沉淀 & 无缝交棒 `ux-critic`
-人面对模糊想法时，最擅长的是**看见具体画面后用直觉微调或混搭**（例如*“要 `精密` 的手感再掺一点 `呼吸` 的光影；把 A 那个交互揉进 B 的构图”*）：
-- **沿直觉迭代**：收到模糊反馈后，像调香师一样微调对应维度（更轻/更暖/混搭两档动效/浓度调低或调高）快速出下一版试衣间，直到击中用户心里那个说不出口的画面；
+人面对模糊想法时，最擅长的是**看见具体画面后用直觉微调或混搭**（例如*“要 `精密` 的手感再掺一点 `呼吸` 的光影；只把围巾换成石青色、其他都别动”*）：
+- **沿直觉迭代**：收到模糊反馈后，像调香师一样微调对应维度；若涉及图片微调，优先用 Nano Banana 3 对象级局部编辑（附 Keep Clause，从清晰主图 1–2 跳分叉）而非整图重抽；
 - **拍板即交棒（遵守 `references/critic_handoff_protocol.md`）**：
   1. 自动将拍板品味写入共享的 **`~/.ux-critic/taste_profile.toml`**（有 `ux-critic` CLI 时直接 `ux-critic taste learn ...`，无 CLI 时安全写入，附 1 行轻回执）；
   2. 输出精炼的 **`DESIGN.md` 品味宪章** 与 **`DO NOT FLATTEN` 创意保护清单**（附 `data-ux-keep="..."` / `/* ux-critic-keep */` 标记），让后续 `ux-critic` 审查只修可读性/溢出/功能副作用，绝不磨平创意与招牌动效！
@@ -108,10 +108,12 @@ description: High-taste Creative Director and Ineffable-to-Craft Translation ski
 - **⑥ 时间感与 5 档动效适配**：<默认预选档位（极静/精密/呼吸/运镜/灵动）+ 驱动源与物理脾气>
 - **⑦ 业务隐喻与意境浓度**：<15% / 50% / 85% 调配说明>
 
-### 🖼️ 可直接生图 / 生视频的 Art-Direction Prompt
-- **构图与衔接**：<纵横比、文字留白区、边缘融合色 `--bg`>
-- **Image Prompt**：`<英文完整艺术指导生图提示词（适配 generate_image / Midjourney / Flux）>`
-- **Avoid（排雷）**：`<明确排除廉价霓虹、字面人物、文字水印等>`
+### 🖼️ 可直接生图 / 生视频的 Art-Direction 资产包（可直接复制到专门平台）
+- **构图与 UI 衔接**：<纵横比、文字留白区、边缘融合色 `--bg`>
+- **Nano Banana 3 推荐参数**：`Model: gemini-nano-banana-3` · `Size: 2K` · `Background: Opaque / Transparent (PNG)` · `Thinking: Medium / High`
+- **OpenAI GPT Image 2.6 推荐参数**：`Model: gpt-image-2.6-sunburst` · `Size: 1536x1024` · `Format: png / svg / gif`
+- **Image Prompt（各平台通用）**：`<英文完整艺术指导生图提示词>`
+- **Avoid（排雷）**：`<明确排除廉价霓虹、字面人物、裁切硬投影、文字水印等>`
 - **🎬 Motion Prompt（可选，图生视频无缝循环）**：`<英文 5-6s 慢速无缝循环动态提示词（适配 Veo / Runway / Kling / Sora）>`
 
 ## 🎨 三套不同解码角度的落地创意
@@ -131,5 +133,5 @@ description: High-taste Creative Director and Ineffable-to-Craft Translation ski
 
 ## 🧥 活态感官试衣间 & 直觉微调入口
 > 已用你的真实业务切片生成可点击「活态感官试衣间」HTML（支持 `方向 A/B/C` + `浅/暗主题` + **`极静 · 精密 · 呼吸 · 运镜 · 灵动` 5 档动效性格** + `↻ 重播入场`）。
-> 看完随便说一句直觉反馈就行（比如“就要 `精密` 的手感，再掺一点 `呼吸` 的光影”或“把 A 的交互放进 B”），我们沿着你的感觉继续调准，拍板后自动沉淀进品味档案并交棒给 `ux-critic` 护航！
+> 看完随便说一句直觉反馈就行（比如“就要 `精密` 的手感，再掺一点 `呼吸` 的光影”或“只把主角围巾换成石青色，其他别动”），我们沿着你的感觉继续调准，拍板后自动沉淀进品味档案并交棒给 `ux-critic` 护航！
 ```

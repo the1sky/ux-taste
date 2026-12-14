@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
+import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
+import { runImagine } from "../bin/imagine.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, "..");
@@ -12,8 +14,17 @@ const CLI_BIN = path.join(REPO_ROOT, "bin", "ux-taste.mjs");
 
 function runCli(args, envOverrides = {}) {
   const env = { ...process.env, ...envOverrides };
-  // Clear CI/npm_config_global/pacote markers unless explicitly provided by test
-  for (const key of ["CI", "_PACOTE_NO_PREPARE_", "UX_TASTE_SKIP_POSTINSTALL", "npm_config_global"]) {
+  for (const key of [
+    "CI",
+    "_PACOTE_NO_PREPARE_",
+    "UX_TASTE_SKIP_POSTINSTALL",
+    "npm_config_global",
+    "GEMINI_API_KEY",
+    "GOOGLE_API_KEY",
+    "OPENAI_API_KEY",
+    "UX_TASTE_GEMINI_BASE_URL",
+    "UX_TASTE_OPENAI_BASE_URL",
+  ]) {
     if (!(key in envOverrides)) delete env[key];
   }
   return spawnSync(process.execPath, [CLI_BIN, ...args], {
@@ -56,10 +67,14 @@ describe("ux-taste zero-dependency Agent Skill suite", () => {
       assert.ok("agy_legacy" in data.skill.installed_targets);
       assert.ok("codex" in data.skill.installed_targets);
       assert.ok(!("claude" in data.skill.installed_targets));
+      assert.ok(data.image_engines);
+      assert.equal(data.image_engines.gemini.default_model, "gemini-nano-banana-3");
+      assert.equal(data.image_engines.openai.default_model, "gpt-image-2.6-sunburst");
 
       const agyDir = path.join(fakeHome, ".gemini", "config", "skills", "ux-taste");
       assert.ok(fs.existsSync(path.join(agyDir, "SKILL.md")));
       assert.ok(fs.existsSync(path.join(agyDir, "references", "vibe_decoding_engine.md")));
+      assert.ok(fs.existsSync(path.join(agyDir, "references", "visual_asset_craft.md")));
       assert.ok(fs.existsSync(path.join(agyDir, "references", "motion_choreography.md")));
       assert.ok(fs.existsSync(path.join(agyDir, "references", "style_playground_protocol.md")));
       assert.ok(fs.existsSync(path.join(agyDir, "references", "debland_playbook.md")));
@@ -130,5 +145,170 @@ describe("ux-taste zero-dependency Agent Skill suite", () => {
     const desc = descLine.slice("description:".length).trim();
     assert.ok(desc.length <= 1024, `description length ${desc.length} exceeds 1024 chars`);
     assert.equal(desc.includes('"'), false, "avoid unescaped double quotes in plain YAML scalar");
+  });
+
+  it("gracefully falls back to prompt_only when no image API keys exist, and builds valid dry-run specs for Nano Banana 3 & GPT Image 2.6", () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "ux-taste-imagine-dry-"));
+    try {
+      const refPng = path.join(tmpDir, "ref.png");
+      fs.writeFileSync(refPng, Buffer.from("89504e470d0a1a0a", "hex"));
+
+      // 1. No API keys -> graceful prompt_only (exit 0)
+      const fallback = runCli(["imagine", "--prompt", "misty mountain valley at dawn"]);
+      assert.equal(fallback.status, 0, fallback.stderr);
+      const fbData = JSON.parse(fallback.stdout);
+      assert.equal(fbData.mode, "prompt_only");
+      assert.equal(fbData.provider, null);
+
+      // 2. Nano Banana 3 dry-run with transparent + high thinking + ref image
+      const nbDry = runCli(
+        [
+          "imagine",
+          "--provider", "gemini",
+          "--prompt", "isolated ceramic teacup, no floor, no cast shadow",
+          "--aspect", "16:9",
+          "--size", "2K",
+          "--transparent",
+          "--thinking", "high",
+          "--ref", refPng,
+          "--dry-run",
+        ],
+        { GEMINI_API_KEY: "test-key" }
+      );
+      assert.equal(nbDry.status, 0, nbDry.stderr);
+      const nb = JSON.parse(nbDry.stdout);
+      assert.equal(nb.provider, "gemini");
+      assert.equal(nb.model, "gemini-nano-banana-3");
+      assert.match(nb.endpoint, /v1beta\/models\/gemini-nano-banana-3:generateContent$/);
+      assert.equal(nb.body.generationConfig.imageConfig.background, "TRANSPARENT");
+      assert.equal(nb.body.generationConfig.imageConfig.imageSize, "2K");
+      assert.equal(nb.body.generationConfig.thinkingConfig.thinkingLevel, "HIGH");
+      assert.equal(nb.body.contents[0].parts.length, 2);
+
+      // 3. Nano Banana 3 rejects transparent + jpeg conflict
+      const badCombo = runCli(
+        ["imagine", "--provider", "gemini", "--prompt", "icon", "--transparent", "--format", "jpeg", "--dry-run"],
+        { GEMINI_API_KEY: "test-key" }
+      );
+      assert.equal(badCombo.status, 1);
+      assert.match(badCombo.stderr, /transparent background requires PNG/i);
+
+      // 4. OpenAI GPT Image 2.6 dry-run with gif & aspect->size mapping & edit endpoint
+      const oaiDry = runCli(
+        [
+          "imagine",
+          "--provider", "openai",
+          "--prompt", "subtle glowing compass loop",
+          "--aspect", "16:9",
+          "--format", "gif",
+          "--ref", refPng,
+          "--dry-run",
+        ],
+        { OPENAI_API_KEY: "test-oai-key" }
+      );
+      assert.equal(oaiDry.status, 0, oaiDry.stderr);
+      const oai = JSON.parse(oaiDry.stdout);
+      assert.equal(oai.provider, "openai");
+      assert.equal(oai.model, "gpt-image-2.6-sunburst");
+      assert.equal(oai.is_edit, true);
+      assert.match(oai.endpoint, /\/v1\/images\/edits$/);
+      assert.equal(oai.body.size, "1536x1024");
+      assert.equal(oai.body.output_format, "gif");
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("saves multi-layer outputs while skipping thought parts for Nano Banana 3 and saves decoded images for OpenAI GPT Image 2.6", async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "ux-taste-imagine-http-"));
+    const samplePng = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+      "base64"
+    );
+    let lastGeminiHeader = null;
+    let lastOpenAiAuth = null;
+
+    const server = http.createServer((req, res) => {
+      const chunks = [];
+      req.on("data", (c) => chunks.push(c));
+      req.on("end", () => {
+        if (req.url.includes("gemini-nano-banana-3:generateContent")) {
+          lastGeminiHeader = req.headers["x-goog-api-key"];
+          res.writeHead(200, { "Content-Type": "application/json" });
+          res.end(
+            JSON.stringify({
+              candidates: [
+                {
+                  finishReason: "STOP",
+                  content: {
+                    parts: [
+                      // Must be skipped per official Nano Banana 3 best practice!
+                      { thought: true, inlineData: { mimeType: "image/png", data: Buffer.from("skip-me").toString("base64") } },
+                      { inlineData: { mimeType: "image/png", data: samplePng.toString("base64") } },
+                      { inlineData: { mimeType: "image/png", data: samplePng.toString("base64") } },
+                    ],
+                  },
+                },
+              ],
+            })
+          );
+          return;
+        }
+        if (req.url === "/v1/images/generations") {
+          lastOpenAiAuth = req.headers.authorization;
+          res.writeHead(200, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ data: [{ b64_json: samplePng.toString("base64") }] }));
+          return;
+        }
+        res.writeHead(404);
+        res.end("not found");
+      });
+    });
+
+    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const { port } = server.address();
+    const baseUrl = `http://127.0.0.1:${port}`;
+
+    try {
+      // Test Nano Banana 3 multi-layer save & thought-frame filtering
+      const gemOut = path.join(tmpDir, "hero.png");
+      const gemRes = await runImagine(
+        {
+          provider: "gemini",
+          prompt: "decompose layers",
+          transparent: true,
+          thinking: "high",
+          out: gemOut,
+          baseUrl,
+        },
+        { GEMINI_API_KEY: "gem-secret" }
+      );
+      assert.equal(lastGeminiHeader, "gem-secret");
+      assert.equal(gemRes.mode, "generated");
+      assert.equal(gemRes.layer_count, 2);
+      assert.ok(gemRes.files[0].endsWith("hero-layer-1.png"));
+      assert.ok(gemRes.files[1].endsWith("hero-layer-2.png"));
+      assert.deepEqual(fs.readFileSync(gemRes.files[0]), samplePng);
+
+      // Test OpenAI GPT Image 2.6 save
+      const oaiOut = path.join(tmpDir, "sticker.png");
+      const oaiRes = await runImagine(
+        {
+          provider: "openai",
+          prompt: "minimal ceramic bowl",
+          transparent: true,
+          out: oaiOut,
+          baseUrl,
+        },
+        { OPENAI_API_KEY: "oai-secret" }
+      );
+      assert.equal(lastOpenAiAuth, "Bearer oai-secret");
+      assert.equal(oaiRes.mode, "generated");
+      assert.equal(oaiRes.files.length, 1);
+      assert.deepEqual(fs.readFileSync(oaiRes.files[0]), samplePng);
+    } finally {
+      server.close();
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 });

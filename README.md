@@ -50,9 +50,29 @@
 | 步骤 | 核心机制 | 为什么不像普通 AI 模板？ |
 | :--- | :--- | :--- |
 | **1. 扎根业务与代码库** | 先读真实组件结构、业务对象与高频动作，区分“必须稳的高频区”和“可放飞的情绪区” | 创意长在现有代码库里，直接对应真实组件落点，而非悬空概念图 |
-| **2. 七维意境与画面解码** | 统一拆解：**情绪动词 · 尺度与安全区 · 光源与材质 · 色阶与边缘融合色 · 焦点清场 · 动效性格 · 业务隐喻**，顺手产出 **🖼️ 生图 Prompt + 🎬 图生视频 Motion Prompt** | 往左直接落进 UI 代码，往右直接喂给 `generate_image` / Midjourney / Veo / Runway 出图出活画境，图与界面同源共生 |
-| **3. 意境浓度 & 多媒介协同** | 自动调配意境浓度（15% / 50% / 85%），诚实判断纯 UI / SVG / Canvas / WebGL / 艺术配图与循环视频边界 | 高频后台克制耐看，沉浸页面直击灵魂，绝不硬用 div 或廉价 CSS 拼假特效 |
+| **2. 七维意境与画面解码** | 统一拆解：**情绪动词 · 尺度与安全区 · 光源与材质 · 色阶与边缘融合色 · 焦点清场 · 动效性格 · 业务隐喻**，永远输出可直接去专门平台的 **🖼️ 生图 Prompt + 平台参数卡片 + 🎬 图生视频 Motion Prompt** | 往左直接落进 UI 代码，往右随时复制到 Google AI Studio / ChatGPT / Midjourney / Veo，或自动调生图引擎无缝嵌进试衣间 |
+| **3. 意境浓度 & 双引擎生图** | 自动调配浓度（15% / 50% / 85%），深度支持 **Nano Banana 3**（原生透明底、图层拆解视差、Keep Clause 局部改图、分层 SVG）与 **OpenAI GPT Image 2.6**（透明底、SVG、原生循环 GIF） | 宿主机有内置生图直接零配置调用；在 Codex / Claude Code 中可通过零依赖 `ux-taste imagine` 直连出图 |
 | **4. 5 档动效 & 活态试衣间** | 内置 **`极静 · 精密 · 呼吸 · 运镜 · 灵动` 5 档动效性格** + `↻ 重播入场` 与 A/B/C 瞬切试衣间，支持自然语言混搭 | 无需懂动效术语，3 秒摸着选出最对味的节奏；落地贴合目标项目已有动效栈，60fps + `reduced-motion` 兜底 |
+
+---
+
+## 与 Nano Banana 3 / OpenAI GPT Image 2.6 结合
+
+1. **在 Antigravity 里（零配置）**：自动调用内置的 Nano Banana 3 `generate_image`，并按官方最佳实践组合透明底、品牌参考图与局部精修。
+2. **在 Codex / Claude Code / Cursor 里（零依赖 CLI 桥接）**：配置 `GEMINI_API_KEY` 或 `OPENAI_API_KEY` 后，Agent 可直接跑 `ux-taste imagine` 出图：
+   ```bash
+   # Nano Banana 3：2K 透明底前景素材 / 分层拆解 / 可编辑 SVG
+   export GEMINI_API_KEY="your-key"
+   ux-taste imagine --provider gemini --transparent --size 2K --out .ux-taste/subject.png --prompt "..."
+   ux-taste imagine --provider gemini --ref .ux-taste/hero.png --thinking high --transparent --out .ux-taste/layers.png --prompt "..."
+   ux-taste imagine --provider gemini --task svg --size 2K --out .ux-taste/poster.svg --prompt "..."
+
+   # OpenAI GPT Image 2.6：透明底 PNG 或原生循环 GIF 贴纸
+   export OPENAI_API_KEY="your-key"
+   ux-taste imagine --provider openai --transparent --out .ux-taste/sticker.png --prompt "..."
+   ux-taste imagine --provider openai --format gif --size 512x512 --out .ux-taste/loop.gif --prompt "..."
+   ```
+3. **不配任何 Key 也完全可用**：每次 `ux-taste` 都会附带完整的**「平台通用 Prompt + Nano Banana 3 / GPT Image 2.6 参数建议卡片」**，随时复制去专门平台出图。
 
 ---
 
@@ -60,8 +80,8 @@
 
 ```text
   [ ux-taste · 事前创意总监 ]           [ 开发落地 ]          [ ux-critic · 事后挑刺护航 ]
-   读代码 + 意境解码 + 感官试衣间  ──▶  写代码 + 打上    ──▶  抓假死/溢出/废话/假控件
-   直觉微调 + 沉淀 taste_profile        data-ux-keep          保创意修副作用 + 多轮防回归
+   读代码 + 意境解码 + 活态试衣间  ──▶  写代码 + 打上    ──▶  抓假死/溢出/废话/假控件
+   生图资产 + 沉淀 taste_profile        data-ux-keep          保创意修副作用 + 多轮防回归
 ```
 
 - **动工前 / 有模糊感觉想转译 / 觉得页面太普通** → 喊 **`ux-taste`**
@@ -77,9 +97,10 @@ git clone https://github.com/the1sky/ux-taste.git && cd ux-taste
 npm test
 ```
 
-查看当前共享品味档案：
+查看当前共享品味档案与生图引擎配置：
 ```bash
 ux-taste profile
+ux-taste imagine --help
 ```
 
 </details>

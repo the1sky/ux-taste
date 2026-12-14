@@ -80,5 +80,5 @@
 ## 四、多媒介诚实分工 & 跨界原料库
 
 - **何时纯 UI 足够**：掌控感、精密秩序、专注宁静、高频效率工具（15–25% 浓度）——靠比例、1px 细线、景深和物理动效即可拉满质感，多余配图反成噪音。
-- **何时必须配图共生**：苍茫、孤独、诗意、山岚光影、自然温度（50–85% 浓度）——优先调用 `generate_image`（或输出上面的 Prompt 供用户生图），并严格以**边缘底色融合 + 负空间安全区**让图与排版长成同一件作品。
+- **何时必须配图/透明底/多层视差共生**：苍茫、孤独、诗意、山岚光影、自然温度（50–85% 浓度）——按 `references/visual_asset_craft.md` 优先调用宿主机自带生图工具（如 Antigravity 内置 Nano Banana 3）或 `ux-taste imagine`（支持 `gemini-nano-banana-3` 与 `gpt-image-2.6-sunburst`，含透明底 PNG、图层拆解视差、参考图品牌锁定、Keep Clause 局部改图、SVG 与循环 GIF），并**永远同步给出可直接复制到专门平台的 Prompt + 参数卡片**。
 - **跨界感官原料（自由混搭，不做固定模板）**：工业精密硬件（Teenage Engineering / Leica）、实体纸感文具（Things 3 / Muji）、编辑部瑞士印刷（Monocle）、暗房光学灯光（Apple Pro）、自然陶艺与天光雾霭。

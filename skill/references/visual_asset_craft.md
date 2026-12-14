@@ -1,0 +1,88 @@
+# 视觉资产与生图引擎协同指南（Nano Banana 3 & OpenAI GPT Image 2.6）
+
+> **核心理念**：`ux-taste` 负责把模糊感觉转译成精准的艺术指导、留白构图与动态架构；**Nano Banana 3（`gemini-nano-banana-3`）与 OpenAI GPT Image 2.6（`gpt-image-2.6-sunburst` / `flare`）**负责把这份创意落成可直接参与前端排版与动效的生产级视觉资产！
+>
+> **铁律（永远给用户留退路）**：无论当前环境能不能自动出图、有没有配 API Key，**永远必须输出可直接复制到专门平台（Google AI Studio / Gemini App / ChatGPT / Midjourney / Flux / 可灵 / Veo）的完整 Prompt + 推荐参数清单**。
+
+---
+
+## 一、三层无感生图路由（自动适配所有 Agent）
+
+当某套方向需要艺术主视觉、透明底前景素材或矢量插画时，按以下优先级自动衔接：
+
+1. **优先用宿主机自带生图工具（零配置）**：
+   - 如在 **Google Antigravity** 中，内置 `generate_image` 已原生接入 **Nano Banana 3**，直接按本指南的最佳实践调用并支持传入本地参考图（`ImagePaths`）做品牌对齐与多轮局部精修。
+2. **次选用零依赖 CLI 桥接（`ux-taste imagine`）**：
+   - 在 **Codex / Claude Code / Cursor** 等无内置生图工具的 Agent 中，直接调用本机 `ux-taste imagine`（按 `GEMINI_API_KEY` → `gemini-nano-banana-3`、`OPENAI_API_KEY` → `gpt-image-2.6-sunburst` 自动路由）：
+     ```bash
+     # 1. Nano Banana 3：16:9 2K 主视觉
+     ux-taste imagine --provider gemini --aspect 16:9 --size 2K --out .ux-taste/hero.png --prompt "..."
+
+     # 2. Nano Banana 3：原生透明底前景活素材（免抠图直接叠加动态画布）
+     ux-taste imagine --provider gemini --transparent --size 2K --out .ux-taste/subject.png --prompt "..."
+
+     # 3. Nano Banana 3：高思考等级图层拆解 / 基于主图局部微调
+     ux-taste imagine --provider gemini --ref .ux-taste/hero.png --thinking high --transparent --out .ux-taste/layers.png --prompt "..."
+
+     # 4. Nano Banana 3：可编辑分层 SVG（适配方向 B 矢量页）
+     ux-taste imagine --provider gemini --task svg --size 2K --out .ux-taste/poster.svg --prompt "..."
+
+     # 5. OpenAI GPT Image 2.6：透明底 PNG 或原生循环 GIF 动图贴纸
+     ux-taste imagine --provider openai --transparent --format png --out .ux-taste/sticker.png --prompt "..."
+     ux-taste imagine --provider openai --model gpt-image-2.6-sunburst --format gif --size 512x512 --out .ux-taste/loop.gif --prompt "..."
+     ```
+3. **无内置工具且未配 Key → 纯 Prompt 交付模式**：
+   - `ux-taste imagine` 会优雅返回 `mode: "prompt_only"`（绝不报错）；用户直接复制回复中的 **🖼️ 平台生图提示词 + 参数卡片** 去专门平台出图即可。
+
+---
+
+## 二、正确使用 Nano Banana 3（`gemini-nano-banana-3`）的 5 条官方级铁律
+
+Nano Banana 3 的本质是**“一半靠文字描述，一半靠模式参数”**，绝不能沿用老式文生图堆砌形容词的写法：
+
+### 1. 原生透明底素材（Native Alpha Cutout — 让主角脱离死板方框）
+- **适用场景**：需要叠加在动态 `<canvas>`/CSS 背景上的独立主角（如骑行鹈鹕、飞鹭、产品单品、空态插画、自定义图标）。
+- **正确参数**：必须开启 `background: "TRANSPARENT"` 且输出 **PNG**（切勿设为 JPEG，API 会直接报 400）。
+- **正确写法**：**严禁在 Prompt 里写地面、底座、桌台或会被裁切的硬投影**（它们会和透明通道打架）！必须写明：
+  - `isolated subject on transparent background, no floor, no plinth, no cropped cast shadow`（如需极轻落地感，最多写 `subtle semi-transparent contact shadow`）。
+
+### 2. 图层拆解做真·多层景深视差（Layer Decomposition）
+- **适用场景**：用户选择了 `运镜` 或 `灵动` 动效，想让前景主体、中景雾气、远景山脉以不同速度视差移动。
+- **正确参数**：传入主图作为参考图 + `background: "TRANSPARENT"` + **`thinkingLevel: "HIGH"`**（低思考等级容易把拆出的前景错误放大居中、对不齐！）。
+- **正确写法**：模型不会猜你想拆什么——**没点名的物体会被焊死在背景里**！必须逐一具名：
+  - *“Decompose into separate aligned layers: (1) clean background landscape with hidden area behind the cyclist seamlessly restored, (2) isolated transparent foreground layer containing only the cycling pelican and bicycle at its exact original position and scale.”*
+
+### 3. 绑定现有代码库的「品牌 DNA 锁定」（Reference + Exact Hex + Font）
+- **适用场景**：给已有真实产品补 Hero 图、引导卡或空态插画，绝不能画得像外包外星画风。
+- **正确做法**：
+  - 将用户项目现有页面截图或 Logo 传为参考图（Nano Banana 3 支持最多 14 张参考图）；
+  - 在 Prompt 里直接写死项目 CSS 变量里的精确色值（如 `match exact surface hex #141920 and accent terracotta #d46a43`）以及标准/网页字体风格。
+
+### 4. 多轮直觉校准 =「对象级精准微调」（Keep Clause + 主图分叉）
+- **适用场景**：用户看完试衣间说*“整体对了，只把围巾换成石青色 / 把天光调暖一点”*。
+- **正确写法（官方铁律）**：
+  - 每次只精准指明 1–2 个无歧义目标（如“the scarf around the pelican's neck”）；
+  - **结尾必须强制写 Keep Clause**：“`Keep the composition, camera angle, mountain background, lighting direction, and bicycle geometry identical. Change nothing else.`”；
+  - **主图分叉原则**：草图阶段用 `1K`–`2K` 快速验证，每次微调从最清晰的主图分叉 1–2 跳（避免 7–8 轮连环二次压缩变糊），最终拍板后再用 `--task upscale` 升到 `2K`/`4K`。
+
+### 5. 可编辑分层 SVG（`SVG_LAYERING`）与 GPT Image 2.6 互补分工
+- **优先选 Nano Banana 3**：精准对象局部改图、真多层拆解视差、原生透明抠图、可编辑分层 SVG（`--task svg`）、超高清 4K/8K 放大与多图品牌一致性。
+- **优先选 OpenAI GPT Image 2.6（`sunburst` / `flare`）**：除了同样支持原生透明底与 `svg` 外，还原生支持 **`output_format: "gif"` 循环动图**——当界面需要一个轻量原生循环小动画（如微动徽章、加载态活物贴纸）时，直接用 GPT Image 2.6 生成无缝循环 GIF。
+
+---
+
+## 三、专门平台开箱即用「Prompt + 参数卡片」标准格式
+
+每次 `ux-taste` 输出时，都按以下结构附带平台生图卡片，确保用户随时可以带走去任意专门平台生图：
+
+```markdown
+### 🖼️ 可直接生图 / 生视频的 Art-Direction 资产包
+- **构图与 UI 衔接**：<画幅如 16:9 · 文字安全留白区 · 边缘融合底色 `#hex`>
+- **Nano Banana 3 推荐参数（Google AI Studio / Gemini App / `ux-taste imagine`）**：
+  - `Model`: `gemini-nano-banana-3` · `Size`: `2K` · `Background`: `Opaque` 或 `Transparent (PNG)` · `Thinking`: `Medium`（拆层/复杂排版选 `High`）
+- **OpenAI GPT Image 2.6 推荐参数（ChatGPT / OpenAI API）**：
+  - `Model`: `gpt-image-2.6-sunburst` · `Size`: `1536x1024` · `Format`: `png`（透明底加 `background: transparent`；小动图可用 `gif`）
+- **Image Prompt（英文，各平台通用）**：`<完整艺术指导生图提示词>`
+- **Avoid（排雷）**：`<排除廉价霓虹、字面杂物、裁切硬投影、文字水印等>`
+- **🎬 Motion Prompt（可选 · Veo / 可灵 / Runway 图生视频 6s 无缝循环）**：`<英文慢速无缝循环动态提示词>`
+```

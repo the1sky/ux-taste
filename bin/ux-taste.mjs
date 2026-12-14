@@ -5,8 +5,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { detectImageEngines, runImagine } from "./imagine.mjs";
 
-const VERSION = "0.5.0";
+const VERSION = "0.6.0";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, "..");
 const SKILL_SRC = path.join(REPO_ROOT, "skill");
@@ -174,14 +175,27 @@ export function installTasteSkill({ agent = "auto", homeDir = null, dryRun = fal
 function parseArgs(argv) {
   const args = argv.slice(2);
   const cmd = args[0] && !args[0].startsWith("-") ? args[0] : null;
-  const opts = {};
+  const opts = { refs: [] };
   for (let i = cmd ? 1 : 0; i < args.length; i++) {
     const token = args[i];
     if (token === "-h" || token === "--help") opts.help = true;
     else if (token === "-v" || token === "--version") opts.version = true;
     else if (token === "--dry-run") opts.dryRun = true;
+    else if (token === "--transparent") opts.transparent = true;
     else if (token === "--agent" && args[i + 1]) opts.agent = args[++i];
     else if (token === "--home-dir" && args[i + 1]) opts.homeDir = args[++i];
+    else if (token === "--provider" && args[i + 1]) opts.provider = args[++i];
+    else if (token === "--model" && args[i + 1]) opts.model = args[++i];
+    else if (token === "--prompt" && args[i + 1]) opts.prompt = args[++i];
+    else if (token === "--out" && args[i + 1]) opts.out = args[++i];
+    else if (token === "--aspect" && args[i + 1]) opts.aspect = args[++i];
+    else if (token === "--size" && args[i + 1]) opts.size = args[++i];
+    else if (token === "--thinking" && args[i + 1]) opts.thinking = args[++i];
+    else if (token === "--task" && args[i + 1]) opts.task = args[++i];
+    else if (token === "--format" && args[i + 1]) opts.format = args[++i];
+    else if (token === "--quality" && args[i + 1]) opts.quality = args[++i];
+    else if (token === "--base-url" && args[i + 1]) opts.baseUrl = args[++i];
+    else if ((token === "--ref" || token === "-r") && args[i + 1]) opts.refs.push(args[++i]);
   }
   return { cmd, opts };
 }
@@ -192,15 +206,21 @@ function printHelp() {
 Usage:
   ux-taste setup [--agent auto|all|agy|antigravity|agents|codex|claude|cursor] [--dry-run]
   ux-taste profile [--home-dir <dir>]
+  ux-taste imagine --prompt "<text>" [--provider auto|gemini|openai] [--model <id>]
+                   [--aspect 16:9|1:1|4:5|9:16] [--size 1K|2K|4K|1536x1024]
+                   [--transparent] [--thinking minimal|medium|high] [--task svg|upscale]
+                   [--format png|jpeg|webp|svg|gif] [--quality low|medium|high]
+                   [--ref <image>]... [--out <path>] [--base-url <url>] [--dry-run]
   ux-taste --version
 
 Notes:
   • Installs the ux-taste Skill for Antigravity (agy), Codex, Claude Code, and Cursor.
   • Shares your Personal Taste Profile (~/.ux-critic/taste_profile.toml) with ux-critic.
+  • Zero-dep image generation supports Google Nano Banana 3 (GEMINI_API_KEY) & OpenAI GPT Image 2.6 (OPENAI_API_KEY).
 `);
 }
 
-function main() {
+async function main() {
   const { cmd, opts } = parseArgs(process.argv);
   if (opts.version) {
     process.stdout.write(`${VERSION}\n`);
@@ -222,11 +242,13 @@ function main() {
       dryRun: Boolean(opts.dryRun),
     });
     const pairedSkills = discoverPairedSkills(opts.homeDir || null);
+    const imageEngines = detectImageEngines();
     emit({
       version: VERSION,
       skill,
       shared_taste_profile: sharedProfile,
       paired_skills: pairedSkills,
+      image_engines: imageEngines,
       tip: pairedSkills.ux_critic.installed
         ? "已检测到本机 ux-critic：ux-taste 定调拍板后将自动共享品味档案并生成 DO NOT FLATTEN 交棒清单。"
         : "ux-taste 已就绪！搭配 ux-critic (github:the1sky/ux-critic) 可形成「事前定调 → 事后挑刺防改坏」完整闭环。",
@@ -245,6 +267,12 @@ function main() {
     return;
   }
 
+  if (cmd === "imagine") {
+    const result = await runImagine(opts);
+    emit(result);
+    return;
+  }
+
   process.stderr.write(`Unknown command: ${cmd}\n`);
   printHelp();
   process.exit(1);
@@ -260,5 +288,8 @@ function isExecutedDirectly() {
 }
 
 if (isExecutedDirectly()) {
-  main();
+  main().catch((err) => {
+    process.stderr.write(`Error: ${err instanceof Error ? err.message : String(err)}\n`);
+    process.exit(1);
+  });
 }
