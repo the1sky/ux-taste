@@ -108,13 +108,15 @@ description: High-taste Creative Director and Ineffable-to-Craft Translation ski
 - **⑥ 时间感与 5 档动效适配**：<默认预选档位（极静/精密/呼吸/运镜/灵动）+ 驱动源与物理脾气>
 - **⑦ 业务隐喻与意境浓度**：<15% / 50% / 85% 调配说明>
 
-### 🖼️ 可直接生图 / 生视频的 Art-Direction 资产包（可直接复制到专门平台）
-- **构图与 UI 衔接**：<纵横比、文字留白区、边缘融合色 `--bg`>
-- **Nano Banana 3 推荐参数**：`Model: gemini-nano-banana-3` · `Size: 2K` · `Background: Opaque / Transparent (PNG)` · `Thinking: Medium / High`
-- **OpenAI GPT Image 2.6 推荐参数**：`Model: gpt-image-2.6-sunburst` · `Size: 1536x1024` · `Format: png / svg / gif`
-- **Image Prompt（各平台通用）**：`<英文完整艺术指导生图提示词>`
-- **Avoid（排雷）**：`<明确排除廉价霓虹、字面人物、裁切硬投影、文字水印等>`
-- **🎬 Motion Prompt（可选，图生视频无缝循环）**：`<英文 5-6s 慢速无缝循环动态提示词（适配 Veo / Runway / Kling / Sora）>`
+### 🖼️ 一键复制去生图（单段直接可用）
+> 建议设置：画幅 `<如 16:9>` · 边缘融合 `--bg` · Nano Banana 3 选 `2K` · GPT Image 2.6 选 `1536x1024`
+
+（此处放单独的 `text` 代码块：单段完整英文主图 Prompt，已内置留白安全区与 `strictly NO` 排雷词，直接一键整段复制即可）
+
+- **按需选用（非必复制）**：
+  - **独立透明底前景 Prompt**（仅需单独抠图叠层时复制，勾选 `Transparent`）：`<可选>`
+  - **Negative / Avoid**（仅平台有独立反向词框如 `--no` 时填写）：`<排除词>`
+  - **🎬 图生视频 Motion Prompt**（仅去 Veo / 可灵 / Runway 图生视频时复制）：`<可选 5-6s 循环动态词>`
 
 ## 🎨 三套不同解码角度的落地创意
 

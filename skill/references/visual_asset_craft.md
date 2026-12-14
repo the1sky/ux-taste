@@ -71,18 +71,20 @@ Nano Banana 3 的本质是**“一半靠文字描述，一半靠模式参数”*
 
 ---
 
-## 三、专门平台开箱即用「Prompt + 参数卡片」标准格式
+## 三、专门平台开箱即用「一键复制生图卡片」标准格式
 
-每次 `ux-taste` 输出时，都按以下结构附带平台生图卡片，确保用户随时可以带走去任意专门平台生图：
+每次 `ux-taste` 输出时，必须按以下结构排版——**把主图 Prompt 放第一位并用代码块包裹（方便一键复制、单段直接生图，无需手动拼接）**，把其余参数与进阶项清晰标为「按需选用」：
 
-```markdown
-### 🖼️ 可直接生图 / 生视频的 Art-Direction 资产包
-- **构图与 UI 衔接**：<画幅如 16:9 · 文字安全留白区 · 边缘融合底色 `#hex`>
-- **Nano Banana 3 推荐参数（Google AI Studio / Gemini App / `ux-taste imagine`）**：
-  - `Model`: `gemini-nano-banana-3` · `Size`: `2K` · `Background`: `Opaque` 或 `Transparent (PNG)` · `Thinking`: `Medium`（拆层/复杂排版选 `High`）
-- **OpenAI GPT Image 2.6 推荐参数（ChatGPT / OpenAI API）**：
-  - `Model`: `gpt-image-2.6-sunburst` · `Size`: `1536x1024` · `Format`: `png`（透明底加 `background: transparent`；小动图可用 `gif`）
-- **Image Prompt（英文，各平台通用）**：`<完整艺术指导生图提示词>`
-- **Avoid（排雷）**：`<排除廉价霓虹、字面杂物、裁切硬投影、文字水印等>`
-- **🎬 Motion Prompt（可选 · Veo / 可灵 / Runway 图生视频 6s 无缝循环）**：`<英文慢速无缝循环动态提示词>`
+````markdown
+### 🖼️ 一键复制去生图（单段直接可用）
+> 建议设置：画幅 `16:9` · Nano Banana 3 选 `2K`（`Thinking: Medium`）· GPT Image 2.6 选 `1536x1024`（`sunburst`）
+
+```text
+<单段完整英文主图 Prompt，已内置构图、留白安全区、边缘融合底色 #hex 与 strictly NO 排雷词，直接整段复制到任意生图平台即可>
 ```
+
+- **按需选用（非必复制）**：
+  - **独立透明底前景 Prompt**（仅当需单独出透明 PNG 叠层时复制，平台勾选 `Transparent`）：`<英文透明底 Prompt>`
+  - **Negative / Avoid**（仅当平台有独立反向词输入框如 Midjourney `--no` / ComfyUI 时填写）：`<排除词>`
+  - **🎬 图生视频 Motion Prompt**（仅当拿成图去 Veo / 可灵 / Runway 出 5–6s 无缝循环视频时复制）：`<英文动态 Prompt>`
+````
