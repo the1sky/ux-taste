@@ -43,8 +43,8 @@ description: High-taste Creative Director and Ineffable-to-Craft Translation ski
 7. **业务隐喻转译与意境浓度（Domain Metaphor & Intensity）**：把这种感觉**真正映射到业务信息组织与核心交互机制上**，并校准浓度（`15–25%` / `45–60%` / `75–90%`）。
 
 **顺手产出「可直接去专门平台生图/生视频的 Art-Direction 资产包」（严格遵循 `references/visual_asset_craft.md`）**：
-- **永远输出**：完整的英文 Image Prompt + 反向排雷（Avoid）+ **Nano Banana 3 推荐参数**（`Size` / `Background: Opaque or Transparent` / `Thinking: Medium or High` / `Task`）+ **OpenAI GPT Image 2.6 推荐参数**（`sunburst`/`flare`、`transparent`/`gif`/`svg`）+ 可选 **🎬 图生视频 Motion Prompt**，确保用户随时可拿去 Google AI Studio / Gemini App / ChatGPT / Midjourney / Flux / 可灵 / Veo 平台生图；
-- **善用 Nano Banana 3 新超能力**：需要叠加到活态画布上的独立主角/图标优先走**原生透明底 PNG**（`no floor, no plinth, no cast shadow`）；需要多层景深视差时走**具名图层拆解 + `Thinking: High`**；有现存项目时传入项目截图参考图 + 写死页面 `#hex`；多轮校准改图时**强制以 Keep Clause 结尾**做对象级微调而不整图重抽；
+- **永远输出（默认完整画作版）**：把**单段完整英文主图 Prompt**放第一位并用 `text` 代码块包裹——**完整保留用户的核心主角与意象、完整构图、不强加网页黑底边**（绝不因网页想用 `<canvas>` 叠动画而把主角写成 `NO boat / NO protagonist`），确保复制到 Google AI Studio / Gemini App / ChatGPT / Midjourney / Flux 直接出完整好画；
+- **网页叠层按需拆分**：若试衣间/网页需要留白融合 `--bg` 或前端叠加动效，再把「网页 UI 叠层底图 / 独立透明底前景（`no floor, no plinth, no cast shadow`）/ 图层拆解（`Thinking: High`）/ 🎬 图生视频 Motion Prompt」放在清晰的「按需选用」里；
 - 若宿主机自带生图工具（如 Antigravity `generate_image`）或本机已配置 `ux-taste imagine`（`GEMINI_API_KEY` / `OPENAI_API_KEY`），直接出图并无缝融入试衣间！
 
 ### 第 2 步：自动校准「意境浓度」、动效默认档位 & 多媒介诚实分工
@@ -108,13 +108,13 @@ description: High-taste Creative Director and Ineffable-to-Craft Translation ski
 - **⑥ 时间感与 5 档动效适配**：<默认预选档位（极静/精密/呼吸/运镜/灵动）+ 驱动源与物理脾气>
 - **⑦ 业务隐喻与意境浓度**：<15% / 50% / 85% 调配说明>
 
-### 🖼️ 一键复制去生图（单段直接可用）
-> 建议设置：画幅 `<如 16:9>` · 边缘融合 `--bg` · Nano Banana 3 选 `2K` · GPT Image 2.6 选 `1536x1024`
+### 🖼️ 一键复制去生图（独立完整画作版 · 单段直接可用）
+> 建议设置：画幅 `<如 16:9>` · Nano Banana 3 选 `2K` · GPT Image 2.6 选 `1536x1024`
 
-（此处放单独的 `text` 代码块：单段完整英文主图 Prompt，已内置留白安全区与 `strictly NO` 排雷词，直接一键整段复制即可）
+（此处放单独的 `text` 代码块：单段完整英文画作 Prompt，完整保留主角与意象、无网页黑边，含 `strictly NO` 排雷词，直接一键整段复制即可）
 
 - **按需选用（非必复制）**：
-  - **独立透明底前景 Prompt**（仅需单独抠图叠层时复制，勾选 `Transparent`）：`<可选>`
+  - **网页 UI 叠层底图 / 透明底前景 Prompt**（仅前端需融合 `--bg` 留白或 `<canvas>` 叠动画时使用）：`<可选>`
   - **Negative / Avoid**（仅平台有独立反向词框如 `--no` 时填写）：`<排除词>`
   - **🎬 图生视频 Motion Prompt**（仅去 Veo / 可灵 / Runway 图生视频时复制）：`<可选 5-6s 循环动态词>`
 

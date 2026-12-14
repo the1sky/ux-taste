@@ -21,28 +21,30 @@
 
 ---
 
-## 二、UI 共生级「Art-Direction 生图 Prompt」公式
+## 二、开箱即用的「Art-Direction 生图 Prompt」公式
 
-凡需要配图（或用户希望顺便拿解码内容去生图），**必须按以下结构直接产出开箱即用的生图块**——绝不给泛泛的“中国风山水画”提示词：
+凡需要配图（或用户希望顺便拿解码内容去专门平台生图），**必须遵守两条铁律**：
+1. **默认给用户一键复制的必须是「独立完整画作版」**：完整包含核心主角与意象（绝不因前端想画动画而把主角写成 `NO boat / NO character`，也不强加网页底边黑条），拿到任何平台都能直接出完整好画；
+2. **网页叠层底图（UI Background Plate）与透明底前景单独按需给出**：只有做网页 Hero 排版融合或 `<canvas>` 动画叠层时，才额外加 `left negative space + edge-fade to --bg` 或 `background: TRANSPARENT` 独立前景。
 
 ```text
 [Art Medium & Aesthetic Anchor]
   e.g. Fine-art minimalist landscape photography blended with subtle Song Dynasty ink-wash sensibility, museum gallery print quality
 
-[Subject, Camera & Kinetic Verb]
-  e.g. Towering dark wet granite peak emerging from valley mist at dawn, translucent vapor slowly rising upward
+[Complete Subject, Protagonist, Camera & Kinetic Verb]
+  e.g. Towering dark wet granite peak emerging from valley mist at dawn, translucent vapor slowly rising upward (include key poetic/narrative subjects at tasteful scale — never omit protagonists!)
 
 [Lighting Direction & Chromatic Discipline]
   e.g. Single diagonal warm golden-amber sunbeam piercing from upper right, refracting cool mist into muted desaturated mineral plum-violet haze
 
-[UI Negative-Space Safe Zone & Seamless Edge-Fade]
-  e.g. Vast unobstructed serene negative space occupying 70% on the left side for UI typography, bottom and left edges fading cleanly into solid #120f16
+[Optional · UI Overlay Plate Only (omit for standalone art!)]
+  e.g. Vast unobstructed serene negative space occupying 60% on the left side for web typography, bottom edge softly fading into solid #120f16
 
 [Strict Anti-Cliché Exclusions]
-  e.g. Strictly NOT neon purple, NOT cyberpunk, no people, no cartoon figures, no buildings, no text, no watermark
+  e.g. Strictly NOT neon purple, NOT cyberpunk, NOT cartoon plastic 3D, no text, no watermark
 
 [Optional · 🎬 Image-to-Video Motion Prompt (for Veo / Runway / Kling / Sora seamless background loop)]
-  e.g. Ultra-slow seamless 6-second loop, static tripod camera with imperceptible 2% push-in, translucent mist gently rising through diagonal golden sunbeam, calm meditative motion, no cuts, no flicker, preserves clean left negative space for UI
+  e.g. Ultra-slow seamless 6-second loop, static tripod camera with imperceptible 2% push-in, translucent mist gently rising through diagonal golden sunbeam, calm meditative motion, no cuts, no flicker
 ```
 
 ---
