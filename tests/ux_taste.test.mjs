@@ -24,8 +24,12 @@ function runCli(args, envOverrides = {}) {
     "OPENAI_API_KEY",
     "UX_TASTE_GEMINI_BASE_URL",
     "UX_TASTE_OPENAI_BASE_URL",
+    "UX_TASTE_HOME",
   ]) {
     if (!(key in envOverrides)) delete env[key];
+  }
+  if (!("UX_TASTE_HOME" in envOverrides)) {
+    env.UX_TASTE_HOME = path.join(os.tmpdir(), "ux-taste-empty-home-nonexistent");
   }
   return spawnSync(process.execPath, [CLI_BIN, ...args], {
     cwd: REPO_ROOT,
@@ -320,6 +324,80 @@ describe("ux-taste zero-dependency Agent Skill suite", () => {
     } finally {
       server.close();
       fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("persists image engine config in ~/.ux-taste/.env (0600) for GUI agents, honors env precedence, and keeps CLI version synced with package.json", () => {
+    const fakeHome = fs.mkdtempSync(path.join(os.tmpdir(), "ux-taste-config-"));
+    try {
+      // 1. CLI --version must strictly match package.json version
+      const pkg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "package.json"), "utf-8"));
+      const ver = runCli(["--version"], { UX_TASTE_HOME: fakeHome });
+      assert.equal(ver.status, 0, ver.stderr);
+      assert.equal(ver.stdout.trim(), pkg.version);
+
+      // 2. Fresh check with no env & no ~/.ux-taste/.env
+      const chk0 = runCli(["imagine", "--check", "--home-dir", fakeHome], { UX_TASTE_HOME: fakeHome });
+      assert.equal(chk0.status, 0, chk0.stderr);
+      const d0 = JSON.parse(chk0.stdout);
+      assert.equal(d0.mode, "check");
+      assert.equal(d0.default_provider, null);
+      assert.equal(d0.config_exists, false);
+
+      // 3. Save GEMINI_API_KEY + custom base URL via `ux-taste config --set`
+      const cfg = runCli(
+        [
+          "config",
+          "--home-dir", fakeHome,
+          "--set", "GEMINI_API_KEY=secret-from-file",
+          "--set", "UX_TASTE_GEMINI_BASE_URL=https://gateway.example",
+        ],
+        { UX_TASTE_HOME: fakeHome }
+      );
+      assert.equal(cfg.status, 0, cfg.stderr);
+      // Never leak raw secret in stdout!
+      assert.equal(cfg.stdout.includes("secret-from-file"), false);
+      const cfgData = JSON.parse(cfg.stdout);
+      assert.equal(cfgData.mode, "config_updated");
+      assert.equal(cfgData.image_engines.gemini.configured, true);
+      assert.equal(cfgData.image_engines.gemini.source, "config_file");
+      assert.equal(cfgData.image_engines.gemini.base_url, "https://gateway.example");
+
+      // Verify 0600 file permissions on POSIX
+      const envFile = path.join(fakeHome, ".ux-taste", ".env");
+      assert.ok(fs.existsSync(envFile));
+      const mode = fs.statSync(envFile).mode & 0o777;
+      assert.equal(mode, 0o600);
+
+      // 4. `imagine --dry-run` picks up persisted key + base URL with empty process.env (Codex Desktop GUI simulation)
+      const dryFromFile = runCli(
+        ["imagine", "--home-dir", fakeHome, "--prompt", "misty mountain", "--dry-run"],
+        { UX_TASTE_HOME: fakeHome }
+      );
+      assert.equal(dryFromFile.status, 0, dryFromFile.stderr);
+      const dryData = JSON.parse(dryFromFile.stdout);
+      assert.equal(dryData.mode, "dry_run");
+      assert.equal(dryData.provider, "gemini");
+      assert.match(dryData.endpoint, /^https:\/\/gateway\.example\/v1beta\/models\/gemini-nano-banana-3:generateContent$/);
+
+      // 5. Explicit process.env overrides ~/.ux-taste/.env
+      const chkOverride = runCli(
+        ["imagine", "--check", "--home-dir", fakeHome],
+        { UX_TASTE_HOME: fakeHome, GEMINI_API_KEY: "env-wins", UX_TASTE_GEMINI_BASE_URL: "https://env-override.example" }
+      );
+      assert.equal(chkOverride.status, 0, chkOverride.stderr);
+      const ovData = JSON.parse(chkOverride.stdout);
+      assert.equal(ovData.gemini.source, "env");
+      assert.equal(ovData.gemini.base_url, "https://env-override.example");
+
+      // 6. Guard SKILL.md scene-adaptive direction split & Codex/GUI fallback rules
+      const skillRaw = fs.readFileSync(path.join(REPO_ROOT, "skill", "SKILL.md"), "utf-8");
+      assert.match(skillRaw, /ux-taste imagine --check/);
+      assert.match(skillRaw, /~\/\.ux-taste\/\.env/);
+      assert.match(skillRaw, /纯诗句 \/ 纯意境 \/ 概念视觉探索/);
+      assert.match(skillRaw, /严禁为了凑 20% 模板硬塞出戏/);
+    } finally {
+      fs.rmSync(fakeHome, { recursive: true, force: true });
     }
   });
 });

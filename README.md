@@ -59,16 +59,20 @@
 ## 与 Nano Banana 3 / OpenAI GPT Image 2.6 结合
 
 1. **在 Antigravity 里（零配置）**：自动调用内置的 Nano Banana 3 `generate_image`，并按官方最佳实践组合透明底、品牌参考图与局部精修。
-2. **在 Codex / Claude Code / Cursor 里（零依赖 CLI 桥接）**：配置 `GEMINI_API_KEY` 或 `OPENAI_API_KEY` 后，Agent 可直接跑 `ux-taste imagine` 出图：
+2. **在 Codex / Claude Code / Cursor 里（零依赖 CLI 桥接，自动支持桌面端持久化配置）**：
+   - 桌面端 GUI 应用（如 macOS **Codex Desktop / Cursor**）常不继承 `~/.zshrc` 里的环境变量，推荐用 `ux-taste config` 一次性将 Key 以 `0600` 权限写入 `~/.ux-taste/.env`（之后所有终端与桌面端 Agent 均可自动识别；当 Codex 内置 `imagegen` 遇 404 时会自动切入该通道）：
    ```bash
+   # 一次性写入持久化配置（支持自定义网关 BASE_URL，环境变量始终优先）
+   ux-taste config --set GEMINI_API_KEY="your-key"
+   # ux-taste config --set OPENAI_API_KEY="your-key"
+   ux-taste imagine --check
+
    # Nano Banana 3：2K 透明底前景素材 / 分层拆解 / 可编辑 SVG
-   export GEMINI_API_KEY="your-key"
    ux-taste imagine --provider gemini --transparent --size 2K --out .ux-taste/subject.png --prompt "..."
    ux-taste imagine --provider gemini --ref .ux-taste/hero.png --thinking high --transparent --out .ux-taste/layers.png --prompt "..."
    ux-taste imagine --provider gemini --task svg --size 2K --out .ux-taste/poster.svg --prompt "..."
 
    # OpenAI GPT Image 2.6：透明底 PNG 或原生循环 GIF 贴纸
-   export OPENAI_API_KEY="your-key"
    ux-taste imagine --provider openai --transparent --out .ux-taste/sticker.png --prompt "..."
    ux-taste imagine --provider openai --format gif --size 512x512 --out .ux-taste/loop.gif --prompt "..."
    ```

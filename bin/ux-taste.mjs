@@ -5,12 +5,12 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { detectImageEngines, runImagine } from "./imagine.mjs";
+import { detectImageEngines, runImagine, savePersistedEnv } from "./imagine.mjs";
 
-const VERSION = "0.6.3";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, "..");
 const SKILL_SRC = path.join(REPO_ROOT, "skill");
+const VERSION = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "package.json"), "utf-8")).version;
 
 const STARTER_SHARED_TASTE_TOML = `# UX Taste & UX Critic 共享个人品味记忆档案（Shared Personal Taste Profile）
 # 由 ux-taste（创意定调）与 ux-critic（挑刺护航）共同读取与维护。
@@ -175,13 +175,15 @@ export function installTasteSkill({ agent = "auto", homeDir = null, dryRun = fal
 function parseArgs(argv) {
   const args = argv.slice(2);
   const cmd = args[0] && !args[0].startsWith("-") ? args[0] : null;
-  const opts = { refs: [] };
+  const opts = { refs: [], sets: [], unsets: [] };
   for (let i = cmd ? 1 : 0; i < args.length; i++) {
     const token = args[i];
     if (token === "-h" || token === "--help") opts.help = true;
     else if (token === "-v" || token === "--version") opts.version = true;
     else if (token === "--dry-run") opts.dryRun = true;
     else if (token === "--transparent") opts.transparent = true;
+    else if (token === "--check") opts.check = true;
+    else if (token === "--show") opts.show = true;
     else if (token === "--agent" && args[i + 1]) opts.agent = args[++i];
     else if (token === "--home-dir" && args[i + 1]) opts.homeDir = args[++i];
     else if (token === "--provider" && args[i + 1]) opts.provider = args[++i];
@@ -196,6 +198,8 @@ function parseArgs(argv) {
     else if (token === "--quality" && args[i + 1]) opts.quality = args[++i];
     else if (token === "--base-url" && args[i + 1]) opts.baseUrl = args[++i];
     else if ((token === "--ref" || token === "-r") && args[i + 1]) opts.refs.push(args[++i]);
+    else if (token === "--set" && args[i + 1]) opts.sets.push(args[++i]);
+    else if (token === "--unset" && args[i + 1]) opts.unsets.push(args[++i]);
   }
   return { cmd, opts };
 }
@@ -206,6 +210,8 @@ function printHelp() {
 Usage:
   ux-taste setup [--agent auto|all|agy|antigravity|agents|codex|claude|cursor] [--dry-run]
   ux-taste profile [--home-dir <dir>]
+  ux-taste config [--set KEY=VALUE]... [--unset KEY]... [--show] [--home-dir <dir>] [--dry-run]
+  ux-taste imagine --check [--home-dir <dir>]
   ux-taste imagine --prompt "<text>" [--provider auto|gemini|openai] [--model <id>]
                    [--aspect 16:9|1:1|4:5|9:16] [--size 1K|2K|4K|1536x1024]
                    [--transparent] [--thinking minimal|medium|high] [--task svg|upscale]
@@ -217,6 +223,7 @@ Notes:
   • Installs the ux-taste Skill for Antigravity (agy), Codex, Claude Code, and Cursor.
   • Shares your Personal Taste Profile (~/.ux-critic/taste_profile.toml) with ux-critic.
   • Zero-dep image generation supports Google Nano Banana 3 (GEMINI_API_KEY) & OpenAI GPT Image 2.6 (OPENAI_API_KEY).
+  • Persisted keys in ~/.ux-taste/.env (0600) auto-load for GUI agents like Codex Desktop & Cursor.
 `);
 }
 
@@ -242,7 +249,7 @@ async function main() {
       dryRun: Boolean(opts.dryRun),
     });
     const pairedSkills = discoverPairedSkills(opts.homeDir || null);
-    const imageEngines = detectImageEngines();
+    const imageEngines = detectImageEngines(process.env, opts.homeDir || null);
     emit({
       version: VERSION,
       skill,
@@ -263,6 +270,41 @@ async function main() {
       path: profilePath,
       exists,
       content: exists ? fs.readFileSync(profilePath, "utf-8") : null,
+    });
+    return;
+  }
+
+  if (cmd === "config") {
+    const updates = {};
+    for (const pair of opts.sets) {
+      const eq = pair.indexOf("=");
+      if (eq <= 0) {
+        throw new Error(`Invalid --set '${pair}'. Expected KEY=VALUE.`);
+      }
+      const key = pair.slice(0, eq).trim();
+      const value = pair.slice(eq + 1);
+      updates[key] = value;
+    }
+    for (const key of opts.unsets) {
+      updates[key.trim()] = "";
+    }
+
+    if (Object.keys(updates).length > 0) {
+      const saved = savePersistedEnv(updates, {
+        homeDir: opts.homeDir || null,
+        dryRun: Boolean(opts.dryRun),
+      });
+      const engines = detectImageEngines(process.env, opts.homeDir || null);
+      emit({ ok: true, mode: "config_updated", ...saved, image_engines: engines });
+      return;
+    }
+
+    const engines = detectImageEngines(process.env, opts.homeDir || null);
+    emit({
+      ok: true,
+      mode: "config_status",
+      image_engines: engines,
+      tip: "运行 `ux-taste config --set GEMINI_API_KEY=...` 可将密钥以 0600 权限写入 ~/.ux-taste/.env，解决 Codex Desktop / Cursor 等桌面端不继承 ~/.zshrc 环境变量的问题。",
     });
     return;
   }

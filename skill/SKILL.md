@@ -24,7 +24,7 @@ description: High-taste Creative Director and Ineffable-to-Craft Translation ski
 2. **读取共享个人品味档案**：
    - 检查并读取 **`~/.ux-critic/taste_profile.toml`**（若存在），立刻吸收用户过往拍板喜欢的审美偏好、雷区与正反例。
 3. **盘点可用多媒介生图能力（详见 `references/visual_asset_craft.md`）**：
-   - 按三层优先级自动识别：① 宿主机自带生图工具（如 Antigravity 已原生内置 Nano Banana 3 `generate_image`，零配置优先使用）；② 本机 CLI `ux-taste imagine`（在 Codex / Claude Code / Cursor 中若配了 `GEMINI_API_KEY` → 直连 `gemini-nano-banana-3`，若配了 `OPENAI_API_KEY` → 直连 `gpt-image-2.6-sunburst`）；③ 若均不可用则无缝降级为纯 Prompt 交付——**且无论哪种模式，都必须输出可直接复制去专门平台的完整「Prompt + 参数卡片」**。
+   - 按三层优先级自动识别：① 宿主机自带生图工具（如 Antigravity 已原生内置 Nano Banana 3 `generate_image`，零配置优先使用；若 Codex 等宿主机内置 `imagegen` 报 404 / 不可用，立即切入第二层，勿反复重试）；② 本机 CLI `ux-taste imagine`（在 Codex / Claude Code / Cursor 中**不要只用 `printenv` 判断有没有 Key**，因为桌面端 GUI 进程常不继承 `~/.zshrc`——直接运行 `ux-taste imagine --check` 或 `ux-taste imagine ...`，CLI 会自动合并环境变量与 `~/.ux-taste/.env`，配了 `GEMINI_API_KEY` → 直连 `gemini-nano-banana-3`，配了 `OPENAI_API_KEY` → 直连 `gpt-image-2.6-sunburst`）；③ 若均不可用则无缝降级为纯 Prompt 交付——**且无论哪种模式，都必须输出可直接复制去专门平台的完整「Prompt + 参数卡片」**。
 
 ---
 
@@ -62,12 +62,18 @@ description: High-taste Creative Director and Ineffable-to-Craft Translation ski
 - **媒介诚实原则**：单靠纯 UI 表达单薄时走“艺术指导配图 / 透明底前景 / 图层视差 + 极简退后 UI”；单靠 CSS/Canvas 2D 硬搓写实流体显廉价时，坦诚给轻量 WebGL 或 **🎬 图生视频 Motion Prompt**（小型原生循环贴纸可用 GPT Image 2.6 `gif`）。
 
 ### 第 3 步：给出 3 套「不同解码角度」的落地创意 + 活态交互式「感官试衣间」HTML
-绝不给 3 个换色换皮的伪方案！针对同一个模糊感觉与当前代码库，给出 **3 种本质不同的解码路径**：
-- **方向 A（高浓度画境 / 活态图文共生或沉浸破局）**：结合生图资产（或透明底前景/多层视差）、环境呼吸/运镜层与阻尼光学交互呈现最饱满的生命力；
-- **方向 B（中浓度结构转译 · 纯 UI 空间与动效破局）**：不靠大图，用非常规构图、纵/横时空标尺、遮罩字阶揭幕或动态 SVG（必要时辅以 `SVG_LAYERING`）表达同一种意境；
-- **方向 C（低浓度气质渗透 · 高频实用工作台版）**：零背景噪点，靠精密比例、共享滑块与 `1px` 指针受光边证明这份品味同样扛得住每天用 50 次。
+绝不给 3 个换色换皮的伪方案！针对同一个模糊感觉，**按是否存在真实产品/业务绑定自动分流 3 套方向**（场景自适应）：
 
-每套方向必须直接落地到**当前代码库里的具体模块/组件**（写明改哪几处、复用哪几处、优先复用项目已有动效栈如 Framer Motion / GSAP / Tailwind 或零依赖 CSS），并提炼出 **✨ 1 个最核心的招牌记忆点（Signature Moment）**。
+- **模式 A · 有真实产品 / 代码库 / 业务场景（按「意境浓度梯度」分 3 路，帮用户摸准美学与效率的甜点位）**：
+  - **方向 A（高浓度画境 · 75–90%）**：结合生图资产（或透明底前景/多层视差）、环境呼吸/运镜层与阻尼光学交互，定住情绪天花板；
+  - **方向 B（中浓度结构转译 · 45–60% · 去图留魂）**：不靠大图，把意境翻译进非常规构图、时空/里程标尺、单向交互机制或动态 SVG，最适合长进真实产品骨头里；
+  - **方向 C（低浓度气质渗透 · 15–25% · 高频实用压测版）**：零持续背景噪点，靠精密比例、共享滑块与 `1px` 指针受光边证明这份品味同样扛得住每天用 50 次。
+- **模式 B · 纯诗句 / 纯意境 / 概念视觉探索（无产品或代码库绑定 → 按「艺术媒介 × 空间解法」分 3 路，严禁为了凑 20% 模板硬塞出戏的“KPI 简报台 / 后台工作台”壳子！）**：
+  - **方向 A（主媒介沉浸画境 · 图文共生）**：用最贴合题材的视觉媒介（写实电影摄影或宋画冷绢留白）与克制留白排版立住完整画境；
+  - **方向 B（纯空间排版与互动装置 · 去图留魂）**：零大图，把诗眼与心理结构翻译成可触摸的交互物理装置（如里程标尺、单向不可逆渡水轴、声律弦线或字阶剧场）；
+  - **方向 C（反差媒介或镜头视角变奏）**：换一种截然不同的视觉媒介、构图或阅读形制表达同一意境（如写实电影 ↔ 宋画绢本 ↔ 极简套色版画 / 竖排卷轴长卷），给用户真正有张力的审美对照。
+
+每套方向必须明确落点（有代码库时写明改哪几处、复用哪几处、优先复用项目已有动效栈如 Framer Motion / GSAP / Tailwind 或零依赖 CSS），并提炼出 **✨ 1 个最核心的招牌记忆点（Signature Moment）**。
 
 **默认同步交付「活态感官试衣间」单文件 HTML**（遵守 `references/style_playground_protocol.md` 与 `references/motion_choreography.md`，除非用户明确说“先只聊文字”）：
 - 使用目标项目的**真实业务名称、真实文案与核心局部切片**（严禁 Lorem Ipsum）；
@@ -135,10 +141,10 @@ description: High-taste Creative Director and Ineffable-to-Craft Translation ski
 - **✨ 招牌记忆点（Signature Moment）**：...
 - **坚决不做**：...
 
-### 方向 B · <有画面感的中文名>（中浓度结构转译 · 纯 UI 空间与动效破局）
+### 方向 B · <有画面感的中文名>（去图留魂 · 纯 UI 空间结构或互动装置）
 ...
 
-### 方向 C · <有画面感的中文名>（低浓度气质渗透 · 高频实用工作台版）
+### 方向 C · <有画面感的中文名>（有产品绑定：20% 高频实用工作台压测版｜纯诗句/意境探索：反差视觉媒介或卷轴视角变奏）
 ...
 
 ## 🧥 活态感官试衣间 & 直觉微调入口

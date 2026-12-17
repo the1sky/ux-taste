@@ -12,9 +12,18 @@
 
 1. **优先用宿主机自带生图工具（零配置）**：
    - 如在 **Google Antigravity** 中，内置 `generate_image` 已原生接入 **Nano Banana 3**，直接按本指南的最佳实践调用并支持传入本地参考图（`ImagePaths`）做品牌对齐与多轮局部精修。
-2. **次选用零依赖 CLI 桥接（`ux-taste imagine`）**：
-   - 在 **Codex / Claude Code / Cursor** 等无内置生图工具的 Agent 中，直接调用本机 `ux-taste imagine`（按 `GEMINI_API_KEY` → `gemini-nano-banana-3`、`OPENAI_API_KEY` → `gpt-image-2.6-sunburst` 自动路由）：
+   - 若在 **Codex Desktop** 等环境中宿主机内置 `imagegen` 返回 `404` / 网关不支持 / 不可用，**不要反复死磕重试**，立刻切入第 2 层。
+2. **次选用零依赖 CLI 桥接（`ux-taste imagine`，自动读环境变量 + `~/.ux-taste/.env`）**：
+   - 在 **Codex / Claude Code / Cursor** 等桌面端 Agent 中，**切忌只用 `printenv GEMINI_API_KEY OPENAI_API_KEY` 判断是否可用**（macOS 等桌面 GUI 应用经常不继承 `~/.zshrc` 里的环境变量！）。直接调用 `ux-taste imagine --check` 或直接跑 `ux-taste imagine ...`，CLI 会自动合并当前环境变量与本地持久化配置 **`~/.ux-taste/.env`（`0600` 权限，环境变量优先）**：
      ```bash
+     # 0. 检查本机生图引擎状态（自动检测 env + ~/.ux-taste/.env，绝不打印密钥明文）
+     ux-taste imagine --check
+
+     # 首次为 Codex Desktop / Cursor 等桌面端持久化配置密钥（一次写入，所有桌面端自动生效）
+     ux-taste config --set GEMINI_API_KEY="your-key"
+     # 如使用自定义代理/中转网关也可同步写入：
+     # ux-taste config --set UX_TASTE_GEMINI_BASE_URL="https://your-gateway.example"
+
      # 1. Nano Banana 3：16:9 2K 主视觉
      ux-taste imagine --provider gemini --aspect 16:9 --size 2K --out .ux-taste/hero.png --prompt "..."
 
@@ -32,7 +41,7 @@
      ux-taste imagine --provider openai --model gpt-image-2.6-sunburst --format gif --size 512x512 --out .ux-taste/loop.gif --prompt "..."
      ```
 3. **无内置工具且未配 Key → 纯 Prompt 交付模式**：
-   - `ux-taste imagine` 会优雅返回 `mode: "prompt_only"`（绝不报错）；用户直接复制回复中的 **🖼️ 平台生图提示词 + 参数卡片** 去专门平台出图即可。
+   - `ux-taste imagine` 会优雅返回 `mode: "prompt_only"`（绝不报错）；用户直接复制回复中的 **🖼️ 平台生图提示词 + 参数卡片** 去专门平台出图，或运行一次 `ux-taste config --set GEMINI_API_KEY=...` 即可打通桌面端自动生图。
 
 ---
 

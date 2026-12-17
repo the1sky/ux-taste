@@ -4,12 +4,25 @@
  */
 
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 export const DEFAULT_GEMINI_MODEL = "gemini-nano-banana-3";
 export const DEFAULT_OPENAI_MODEL = "gpt-image-2.6-sunburst";
 export const DEFAULT_GEMINI_BASE_URL = "https://generativelanguage.googleapis.com";
 export const DEFAULT_OPENAI_BASE_URL = "https://api.openai.com";
+
+export const ALLOWED_CONFIG_KEYS = [
+  "GEMINI_API_KEY",
+  "GOOGLE_API_KEY",
+  "OPENAI_API_KEY",
+  "UX_TASTE_GEMINI_IMAGE_MODEL",
+  "UX_TASTE_OPENAI_IMAGE_MODEL",
+  "UX_TASTE_GEMINI_BASE_URL",
+  "UX_TASTE_OPENAI_BASE_URL",
+];
+
+const SECRET_CONFIG_KEYS = new Set(["GEMINI_API_KEY", "GOOGLE_API_KEY", "OPENAI_API_KEY"]);
 
 const MIME_BY_EXT = {
   ".png": "image/png",
@@ -28,23 +41,140 @@ const EXT_BY_MIME = {
   "image/svg+xml": ".svg",
 };
 
-export function detectImageEngines(env = process.env) {
-  const geminiKey = Boolean(env.GEMINI_API_KEY || env.GOOGLE_API_KEY);
-  const openaiKey = Boolean(env.OPENAI_API_KEY);
+export function resolveConfigEnvPath(homeDir = null, env = process.env) {
+  const baseHome = path.resolve(homeDir || env.UX_TASTE_HOME || os.homedir());
+  return path.join(baseHome, ".ux-taste", ".env");
+}
+
+export function parseEnvFile(content) {
+  const parsed = {};
+  for (const rawLine of String(content || "").split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith("#")) continue;
+    const cleaned = line.startsWith("export ") ? line.slice(7).trim() : line;
+    const eqIdx = cleaned.indexOf("=");
+    if (eqIdx <= 0) continue;
+    const key = cleaned.slice(0, eqIdx).trim();
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)) continue;
+    let val = cleaned.slice(eqIdx + 1).trim();
+    if (
+      (val.startsWith('"') && val.endsWith('"') && val.length >= 2) ||
+      (val.startsWith("'") && val.endsWith("'") && val.length >= 2)
+    ) {
+      val = val.slice(1, -1);
+    }
+    if (val.length > 0) parsed[key] = val;
+  }
+  return parsed;
+}
+
+export function loadPersistedEnv(homeDir = null, env = process.env) {
+  const configPath = resolveConfigEnvPath(homeDir, env);
+  if (!fs.existsSync(configPath)) {
+    return { path: configPath, exists: false, values: {} };
+  }
+  try {
+    const raw = fs.readFileSync(configPath, "utf-8");
+    return { path: configPath, exists: true, values: parseEnvFile(raw) };
+  } catch {
+    return { path: configPath, exists: false, values: {} };
+  }
+}
+
+export function mergeEffectiveEnv(env = process.env, homeDir = null) {
+  const persisted = loadPersistedEnv(homeDir, env);
+  const merged = { ...persisted.values };
+  for (const [k, v] of Object.entries(env || {})) {
+    if (v !== undefined && String(v).trim() !== "") {
+      merged[k] = String(v);
+    }
+  }
+  return { merged, persisted };
+}
+
+function serializeEnvValue(val) {
+  const s = String(val);
+  if (/[\s#"'`$]/.test(s)) {
+    return JSON.stringify(s);
+  }
+  return s;
+}
+
+export function savePersistedEnv(updates, { homeDir = null, env = process.env, dryRun = false } = {}) {
+  const loaded = loadPersistedEnv(homeDir, env);
+  const next = { ...loaded.values };
+  const updatedKeys = [];
+
+  for (const [k, v] of Object.entries(updates || {})) {
+    if (!ALLOWED_CONFIG_KEYS.includes(k)) {
+      throw new Error(`Unsupported config key '${k}'. Allowed: ${ALLOWED_CONFIG_KEYS.join(", ")}`);
+    }
+    const trimmed = v === null || v === undefined ? "" : String(v).trim();
+    if (!trimmed) {
+      delete next[k];
+    } else {
+      next[k] = trimmed;
+    }
+    updatedKeys.push(k);
+  }
+
+  const lines = [
+    "# ux-taste local image-engine config (0600, auto-loaded when GUI apps like Codex Desktop do not inherit ~/.zshrc)",
+    ...ALLOWED_CONFIG_KEYS.filter((k) => Boolean(next[k])).map((k) => `${k}=${serializeEnvValue(next[k])}`),
+    "",
+  ];
+
+  if (!dryRun) {
+    const dir = path.dirname(loaded.path);
+    fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+    fs.writeFileSync(loaded.path, lines.join("\n"), { encoding: "utf-8", mode: 0o600 });
+    try {
+      fs.chmodSync(loaded.path, 0o600);
+    } catch {
+      // Ignore chmod failure on platforms that do not support POSIX modes
+    }
+  }
+
+  return {
+    path: loaded.path,
+    dry_run: dryRun,
+    updated_keys: updatedKeys,
+    configured_keys: Object.keys(next).map((k) => ({
+      key: k,
+      configured: true,
+      value: SECRET_CONFIG_KEYS.has(k) ? "<redacted>" : next[k],
+    })),
+  };
+}
+
+export function detectImageEngines(env = process.env, homeDir = null) {
+  const { merged, persisted } = mergeEffectiveEnv(env, homeDir);
+  const envGemini = Boolean(env?.GEMINI_API_KEY || env?.GOOGLE_API_KEY);
+  const fileGemini = Boolean(persisted.values.GEMINI_API_KEY || persisted.values.GOOGLE_API_KEY);
+  const geminiKey = Boolean(merged.GEMINI_API_KEY || merged.GOOGLE_API_KEY);
+
+  const envOpenAi = Boolean(env?.OPENAI_API_KEY);
+  const fileOpenAi = Boolean(persisted.values.OPENAI_API_KEY);
+  const openaiKey = Boolean(merged.OPENAI_API_KEY);
+
   const defaultProvider = geminiKey ? "gemini" : openaiKey ? "openai" : null;
   return {
+    config_path: persisted.path,
+    config_exists: persisted.exists,
     gemini: {
       configured: geminiKey,
+      source: envGemini ? "env" : fileGemini ? "config_file" : null,
       env_var: "GEMINI_API_KEY",
-      default_model: env.UX_TASTE_GEMINI_IMAGE_MODEL || DEFAULT_GEMINI_MODEL,
-      base_url: env.UX_TASTE_GEMINI_BASE_URL || DEFAULT_GEMINI_BASE_URL,
+      default_model: merged.UX_TASTE_GEMINI_IMAGE_MODEL || DEFAULT_GEMINI_MODEL,
+      base_url: merged.UX_TASTE_GEMINI_BASE_URL || DEFAULT_GEMINI_BASE_URL,
       capabilities: ["transparent_png", "layer_decomposition", "reference_images", "object_edit", "svg_layering", "upscale"],
     },
     openai: {
       configured: openaiKey,
+      source: envOpenAi ? "env" : fileOpenAi ? "config_file" : null,
       env_var: "OPENAI_API_KEY",
-      default_model: env.UX_TASTE_OPENAI_IMAGE_MODEL || DEFAULT_OPENAI_MODEL,
-      base_url: env.UX_TASTE_OPENAI_BASE_URL || DEFAULT_OPENAI_BASE_URL,
+      default_model: merged.UX_TASTE_OPENAI_IMAGE_MODEL || DEFAULT_OPENAI_MODEL,
+      base_url: merged.UX_TASTE_OPENAI_BASE_URL || DEFAULT_OPENAI_BASE_URL,
       capabilities: ["transparent_png", "reference_edits", "svg", "animated_gif"],
     },
     default_provider: defaultProvider,
@@ -89,9 +219,9 @@ function normalizeGeminiSize(size) {
   return null;
 }
 
-export function resolveProvider(requestedProvider, env = process.env) {
+export function resolveProvider(requestedProvider, env = process.env, homeDir = null) {
   const mode = String(requestedProvider || "auto").toLowerCase();
-  const engines = detectImageEngines(env);
+  const engines = detectImageEngines(env, homeDir);
   if (mode === "auto") {
     return engines.default_provider || "prompt_only";
   }
@@ -266,7 +396,18 @@ function extractGeminiOutputs(json) {
 }
 
 export async function runImagine(opts, env = process.env) {
-  const provider = resolveProvider(opts.provider, env);
+  const homeDir = opts.homeDir || null;
+  if (opts.check) {
+    const engines = detectImageEngines(env, homeDir);
+    return {
+      ok: true,
+      mode: "check",
+      ...engines,
+    };
+  }
+
+  const { merged, persisted } = mergeEffectiveEnv(env, homeDir);
+  const provider = resolveProvider(opts.provider, env, homeDir);
   const outPath = opts.out || path.join(process.cwd(), ".ux-taste", "assets", `asset-${Date.now()}.png`);
 
   if (provider === "prompt_only") {
@@ -274,14 +415,16 @@ export async function runImagine(opts, env = process.env) {
       ok: true,
       mode: "prompt_only",
       provider: null,
+      config_path: persisted.path,
+      config_exists: persisted.exists,
       files: [],
       prompt: opts.prompt || "",
-      tip: "未检测到 GEMINI_API_KEY 或 OPENAI_API_KEY。你可以直接复制上面的 Art-Direction Prompt 到 Google AI Studio (Nano Banana 3) / ChatGPT (GPT Image 2.6) / Midjourney 生图，或配置 GEMINI_API_KEY / OPENAI_API_KEY 后自动出图。",
+      tip: `未在环境变量或 ${persisted.path} 中检测到 GEMINI_API_KEY / OPENAI_API_KEY。你可以直接复制上面的 Art-Direction Prompt 到专门平台生图，或运行 \`ux-taste config --set GEMINI_API_KEY=...\`（Codex Desktop / Cursor 等桌面端也自动生效）后自动出图。`,
     };
   }
 
   if (provider === "gemini") {
-    const req = buildGeminiRequest(opts, env);
+    const req = buildGeminiRequest(opts, merged);
     if (opts.dryRun) {
       const sanitized = structuredClone(req);
       for (const p of sanitized.body.contents[0].parts) {
@@ -290,7 +433,7 @@ export async function runImagine(opts, env = process.env) {
       return { ok: true, mode: "dry_run", ...sanitized, out: path.resolve(outPath) };
     }
 
-    const apiKey = env.GEMINI_API_KEY || env.GOOGLE_API_KEY;
+    const apiKey = merged.GEMINI_API_KEY || merged.GOOGLE_API_KEY;
     if (!apiKey) {
       throw new Error("GEMINI_API_KEY (or GOOGLE_API_KEY) is required for --provider gemini.");
     }
@@ -331,12 +474,12 @@ export async function runImagine(opts, env = process.env) {
   }
 
   // OpenAI GPT Image 2.6
-  const req = buildOpenAiRequest(opts, env);
+  const req = buildOpenAiRequest(opts, merged);
   if (opts.dryRun) {
     return { ok: true, mode: "dry_run", ...req, out: path.resolve(outPath) };
   }
 
-  const apiKey = env.OPENAI_API_KEY;
+  const apiKey = merged.OPENAI_API_KEY;
   if (!apiKey) {
     throw new Error("OPENAI_API_KEY is required for --provider openai.");
   }
