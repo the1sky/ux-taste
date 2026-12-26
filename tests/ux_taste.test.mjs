@@ -154,9 +154,17 @@ describe("ux-taste zero-dependency Agent Skill suite", () => {
     assert.match(raw, /\[HARD GATE[\s\S]*先解码，后出图/);
     assert.match(raw, /5 维溯源强绑定/);
     assert.match(raw, /Keep Clause/);
-    // Guard standalone 85%/15% image contrast & artwork-aware optical adaptation
-    assert.match(raw, /媒介随境 & 单图自带意境反差/);
+    // Guard standalone 85%/15% image contrast, medium purity, 60% semi-abstract calibration, vision self-check & artwork-aware optical adaptation
+    assert.match(raw, /禁止媒介混写污染/);
+    assert.match(raw, /抽象艺术默认 55–65% 半具象/);
+    assert.match(raw, /单图自带意境反差 \+ 出图后单次静默视觉自救/);
+    assert.match(raw, /85% 虚寂留白或暗调 × 15% 孤光\/点色/);
     assert.match(raw, /动效与遮罩顺应原画明暗基调（严禁粗暴统一压黑）/);
+    const vibeRef = fs.readFileSync(path.join(REPO_ROOT, "skill", "references", "vibe_decoding_engine.md"), "utf-8");
+    assert.match(vibeRef, /媒介纯度铁律/);
+    assert.match(vibeRef, /抽象度黄金中位（55–65% 半具象默认锚点）/);
+    const craftRef = fs.readFileSync(path.join(REPO_ROOT, "skill", "references", "visual_asset_craft.md"), "utf-8");
+    assert.match(craftRef, /Zero-Turn Pre-Delivery Vision Critic/);
     const decodeIdx = raw.indexOf("## 0. 七维意境解码");
     const promptIdx = raw.indexOf("### 🖼️ 一键复制去生图");
     assert.ok(decodeIdx > 0 && promptIdx > decodeIdx, "7-dimension decode section must precede image prompt section");

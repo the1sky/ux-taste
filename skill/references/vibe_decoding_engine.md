@@ -27,14 +27,21 @@
 > - 新主题、首轮提案或跨方向对比实验：**必须**先完成上方七维解码，且最终英文主 Prompt **必须逐项承接解码的 ①–⑤ 维**（① 动势氛围、② 视角构图、③ 真实光源与物理材质、④ 色温克制 + **针对当前主题现写至少 2–3 条 `strictly NOT` 反俗套排雷词**、⑤ 焦点克制与去廉价 CGI 特效）；⑥ 维分流给前端动效 / 图生视频，⑦ 维决定配图必要性与 UI 组织。
 > - **唯一豁免**：同一主题已完成七维解码后的局部微调（如只换颜色/调光），直接沿用已有解码 + Keep Clause，不必重复背诵 7 维表。
 
-凡需要配图（或用户希望顺便拿解码内容去专门平台生图），**必须遵守三条铁律**：
-1. **媒介随境，单图自带 85% 虚寂 × 15% 孤光/点色反差**：绝不把诗意或哲学题材默认拍成“大白天均匀亮光的风景/生态打卡照”——需要真实物理在场感（河山、建筑、器物、纪实）选用**写实电影摄影 + 幽寂/暮色暗调 × 孤光主色**；偏哲学、心境、空灵抽离则主动选用**非写实东方留白（宋画绢本 / 淡墨设色 / 极简版画）**，让单张静图脱离网页也能独立立住意境；
-2. **默认给用户一键复制的必须是「独立完整画作版」**：完整包含核心主角与意象（绝不因前端想画动画而把主角写成 `NO boat / NO character`，也不强加网页底边黑条），拿到任何平台都能直接出完整好画；
-3. **网页叠层底图（UI Background Plate）与透明底前景单独按需给出**：只有做网页 Hero 排版融合或 `<canvas>` 动画叠层时，才额外加 `left negative space + edge-fade to --bg` 或 `background: TRANSPARENT` 独立前景。
+凡需要配图（或用户希望顺便拿解码内容去专门平台生图），**必须遵守四条铁律**：
+1. **媒介纯度铁律（严禁 `photography` 与 `ink-wash` 混写污染）**：绝不把诗意或哲学题材拍成“白天风景打卡照”，更**禁止**在古诗词/山水意境 Prompt 首句混写 `photography blended with subtle ink-wash`（生图模型里 `photography` 会压倒水墨 80%+）。明确二分：
+   - **古诗词、东方山水烟岚、禅意心境**：默认**纯东方绘画媒介（南宋水墨设色生宣 / 宋画绢本 / 极简木刻版画）** + 显式 `strictly NOT a photograph, NOT photorealistic`，用「烘云托月」与 65–80% 生宣留白立住意境；
+   - **现代建筑、工业硬件器物、纪实科技产品**（或用户明确要求实拍/电影感）：选用**纯写实电影摄影 / 暗房静物摄影 + 低键暗调 × 孤光主色**；
+2. **抽象度黄金中位（55–65% 半具象默认锚点）**：
+   - `20% 写实微润`：产品/建筑/硬件实拍，仅精控光影与留白；
+   - **`55–65% 半具象表现（默认抽象锚点）`**：凡输入同时含「具体对象 + 抽象艺术」（如都市地铁动静），必须保留 1–2 个脱离标题 1 秒可辨的具象锚点，再以刀画/几何光面抽象化；
+   - `90% 纯抽象`：**仅在用户显式指定**「纯抽象 / 无具象 / 罗斯科色域」时启用，禁止擅自把具体主题抹成不可辨认的色块；
+3. **默认给用户一键复制的必须是「独立完整画作版」**：完整包含核心主角与意象（绝不因前端想画动画而把主角写成 `NO boat / NO character`，也不强加网页底边黑条），拿到任何平台都能直接出完整好画；
+4. **网页叠层底图（UI Background Plate）与透明底前景单独按需给出**：只有做网页 Hero 排版融合或 `<canvas>` 动画叠层时，才额外加 `left negative space + edge-fade to --bg` 或 `background: TRANSPARENT` 独立前景。
 
 ```text
-[Art Medium & Aesthetic Anchor]
-  e.g. Fine-art minimalist landscape photography blended with subtle Song Dynasty ink-wash sensibility, museum gallery print quality
+[Art Medium & Aesthetic Anchor — Pure Medium Only, Never Mix Photo + Ink-Wash!]
+  e.g. (Poem/Eastern) Museum-grade Song Dynasty ink-wash and light mineral pigment painting on raw handmade Xuan paper, Ma Yuan corner composition, strictly NOT a photograph
+  e.g. (Arch/Tech) Fine-art minimalist architectural darkroom photography, medium-format studio stillness, museum print quality
 
 [Complete Subject, Protagonist, Camera & Kinetic Verb]
   e.g. Towering dark wet granite peak emerging from valley mist at dawn, translucent vapor slowly rising upward (include key poetic/narrative subjects at tasteful scale — never omit protagonists!)
@@ -64,8 +71,8 @@
 - **⑤ 焦点秩序**：单主峰 + 单斜射光束，零多余装饰元素。
 - **⑥ 时间与交互物理**：拖动「日照时刻」滑块实时改变光束暖度与烟紫折射浓度；点击画布升起缓慢消散的薄岚（`2.5s`）。
 - **⑦ 意境浓度**：85% 晨岚画境（图文共生）/ 50% 悬瀑竖卷（纯 UI 2px 垂直飞瀑光带）/ 20% 晨岚灵感台（右上微光 + 1px 琥珀顶边 + 烟紫选中态）。
-- **可直接生图的 Prompt（16:9）**：
-  > `Fine-art minimalist landscape photography blended with subtle Song Dynasty ink-wash atmosphere, towering dark wet granite mountain peak on the right emerging from quiet valley mist at dawn, a single diagonal warm golden-amber morning sunbeam piercing from upper right illuminating rising translucent vapor into delicate muted desaturated mineral plum-violet haze, vast serene negative space on the left 65% fading seamlessly into #120f16 at bottom and left edges for web typography, strictly NOT neon purple, no people, no buildings, no cartoon incense burner, no text, no watermark, museum print quality.`
+- **可直接生图的 Prompt（16:9 · 纯绘画/纯摄影二选一，示例采用宋画设色版）**：
+  > `Museum-grade Song Dynasty ink-and-mineral painting on raw textured silk, towering wet dark-ink granite peak on the right emerging from quiet valley mist at dawn, a single diagonal warm golden-amber morning sunbeam piercing from upper right refracting rising translucent vapor into delicate muted mineral plum-violet wash, vast serene misty silk negative space occupying 65% on the left, strictly NOT a photograph, strictly NOT neon purple, no people, no buildings, no cartoon incense burner, no text, no red seal stamp, no watermark.`
 - **🎬 可选图生视频 Motion Prompt（5–6s 无缝循环活画境）**：
   > `Ultra-slow seamless 6-second loop, locked tripod camera, delicate translucent plum-violet vapor rising steadily from the sunlit valley through the diagonal golden morning beam, imperceptible light shimmer on wet granite, calm meditative pace, zero sudden movement, preserves untouched serene left negative space for UI typography.`
 
@@ -77,8 +84,8 @@
 - **⑤ 焦点秩序**：绝对单焦点孤立，清场一切导航、红点与推荐流。
 - **⑥ 时间与交互物理**：元素 `900ms` 如薄雾浮现；轻触水面荡开极轻双层涟漪（`1.65s`）缓缓淡去；右侧仅一条极细 `tabular-nums` 时空刻度。
 - **⑦ 意境浓度**：85% 苍茫画境 / 50% 宣纸刻漏（零图纯宇宙时间刻度）/ 20% 静水书桌（四周退暗的单焦点写作台）。
-- **可直接生图的 Prompt（16:9）**：
-  > `Minimalist fine-art atmospheric photography with subtle Chinese ink-wash sensibility, ultra-wide vast twilight sky and faint distant mountain silhouettes dissolving into endless pale silver-slate mist over still dark water, extreme negative space occupying 80% of the frame, serene melancholic solitude, muted desaturated deep indigo-charcoal and cool pearl fog palette, top and bottom edges softly fading into solid #0c1016 for seamless web UI integration, no people, no figures, no boats, no birds, no text, no watermark, museum gallery print quality.`
+- **可直接生图的 Prompt（16:9 · 纯宋画水墨留白版）**：
+  > `Minimalist Song Dynasty ink-wash painting on pale cool-ivory handmade Xuan paper, ultra-wide vast twilight mist and faint distant mountain silhouettes dissolving into endless pale silver-slate wash over still water, extreme negative space occupying 80% of the frame, serene melancholic solitude, restrained sumi ink and faint mineral celadon wash, strictly NOT a photograph, strictly NOT photorealistic, no people, no figures, no boats, no birds, no red seal stamp, no text, no watermark, museum gallery scroll quality.`
 - **🎬 可选图生视频 Motion Prompt（5–6s 无缝循环活画境）**：
   > `Ultra-slow seamless 6-second loop, completely still horizon, almost imperceptible silver-slate fog drifting horizontally across distant mountain silhouettes and dark mirror water, profound quiet solitude, no camera shake, no birds, no sudden cuts, preserves 80% calm negative space for minimal UI.`
 
